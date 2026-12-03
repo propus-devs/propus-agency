@@ -66,12 +66,13 @@ export interface PrivacidadEstado {
   recursosTercerosPanel: boolean
 
   /**
-   * Borrado diario programado de las reservas de llamadas (30 días tras la llamada).
-   * Desde el 3 de diciembre de 2026 lo hace el propio servidor cada 6 horas
-   * (`instrumentation.ts` → `lib/purga/programada.ts`), además de con el uso normal
-   * de la web y del admin. Para ponerlo en true: tras desplegar, comprobar en los
-   * registros de Easypanel que aparece la línea `[purga] hecha: …` (sale un minuto
-   * después de arrancar y luego cada 6 horas).
+   * Borrado diario programado de las reservas de llamadas (30 días tras la llamada)
+   * y de las altas de clientes por enlace (gobierna la frase en las dos).
+   * Lo hace el propio servidor cada 6 horas (`instrumentation.ts` →
+   * `lib/purga/programada.ts`), además de con el uso normal de la web y del admin.
+   * En true desde el 3 de diciembre de 2026: comprobado en los registros de
+   * producción (Easypanel), línea `[purga] hecha: …` un minuto tras arrancar.
+   * Si se quita la purga programada, volver a ponerlo en false.
    */
   purgaReservasProgramada: boolean
 }
@@ -84,7 +85,7 @@ export const privacidadEstado: PrivacidadEstado = {
   purgaEjecucionesN8n72h: false,
   paisContaboConfirmado: false,
   recursosTercerosPanel: true,
-  purgaReservasProgramada: false,
+  purgaReservasProgramada: true,
 }
 
 /**

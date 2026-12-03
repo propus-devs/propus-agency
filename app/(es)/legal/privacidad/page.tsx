@@ -695,6 +695,8 @@ export default function PrivacidadPage() {
           <B>Altas de clientes por enlace:</B> si no llegan a formar parte de
           una ficha de cliente, 30 días desde que las envías; los enlaces que no
           se usan se eliminan al caducar, a los 7 días.
+          {estado.purgaReservasProgramada &&
+            " El borrado se ejecuta cada día de forma automática."}
         </li>
         <li>
           <B>Clientes:</B> mientras dure la relación contractual y, después,

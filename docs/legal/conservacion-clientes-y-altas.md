@@ -87,7 +87,7 @@ envío.
   poner `copiasSeguridad` en `true` en `lib/privacidad-estado.ts` (con el texto exacto) y actualizar esta tabla.
 - ~~Programar la purga diaria~~ Hecho el 3 de diciembre de 2026: la hace el propio servidor un minuto después de
   arrancar y cada 6 horas (`instrumentation.ts` → `lib/purga/programada.ts`), sin depender de que alguien use el
-  admin o la web. Falta comprobarlo en producción (línea `[purga] hecha: …` en los registros de Easypanel) y,
-  entonces, poner `purgaReservasProgramada` en `true`.
+  admin o la web. Comprobado en producción el mismo día (línea `[purga] hecha: …` en los registros de Easypanel);
+  `purgaReservasProgramada` en `true`, así que la política ya dice que el borrado es diario y automático.
 - Bloqueo y borrado de las fichas de cliente (propuesta de la tabla): se construye cuando los asesores confirmen
   los plazos. Hasta entonces el generador no borra fichas ni documentos solo.

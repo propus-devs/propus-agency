@@ -85,7 +85,9 @@ envío.
   24 de noviembre: no meter datos reales de clientes sin copia). Las copias diarias llegan a finales de diciembre de
   2026 o principios de 2027; hasta entonces el admin lo recuerda encima del botón «Crear enlace». Al activarlas,
   poner `copiasSeguridad` en `true` en `lib/privacidad-estado.ts` (con el texto exacto) y actualizar esta tabla.
-- Programar la purga diaria (`CRON_SECRET` + tarea que llame a `POST /api/cron/purga`) para que no dependa de que
-  alguien use el admin o la web.
+- ~~Programar la purga diaria~~ Hecho el 3 de diciembre de 2026: la hace el propio servidor un minuto después de
+  arrancar y cada 6 horas (`instrumentation.ts` → `lib/purga/programada.ts`), sin depender de que alguien use el
+  admin o la web. Falta comprobarlo en producción (línea `[purga] hecha: …` en los registros de Easypanel) y,
+  entonces, poner `purgaReservasProgramada` en `true`.
 - Bloqueo y borrado de las fichas de cliente (propuesta de la tabla): se construye cuando los asesores confirmen
   los plazos. Hasta entonces el generador no borra fichas ni documentos solo.

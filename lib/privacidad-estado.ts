@@ -67,11 +67,11 @@ export interface PrivacidadEstado {
 
   /**
    * Borrado diario programado de las reservas de llamadas (30 días tras la llamada).
-   * El borrado ya se dispara solo con el uso normal de la web y del admin (como
-   * mucho una vez por hora), pero eso no garantiza que se ejecute si nadie entra.
-   * Para ponerlo en true: definir CRON_SECRET en Easypanel, programar una tarea
-   * diaria que llame a POST /api/cron/purga con `Authorization: Bearer <CRON_SECRET>`
-   * y comprobar en producción que responde 200 y que borra lo caducado.
+   * Desde el 3 de diciembre de 2026 lo hace el propio servidor cada 6 horas
+   * (`instrumentation.ts` → `lib/purga/programada.ts`), además de con el uso normal
+   * de la web y del admin. Para ponerlo en true: tras desplegar, comprobar en los
+   * registros de Easypanel que aparece la línea `[purga] hecha: …` (sale un minuto
+   * después de arrancar y luego cada 6 horas).
    */
   purgaReservasProgramada: boolean
 }

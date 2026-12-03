@@ -129,8 +129,11 @@ DigitalOcean). La web pública sigue siendo estática; solo `/admin` y la futura
 - **Hora**: todo se guarda en UTC (`timestamptz`) y se muestra y se escribe en `Europe/Madrid`
   (`lib/reservas/huecos.ts`, que además calcula los huecos y no importa nada para poder probarse).
 - **Datos personales**: las reservas se borran a los 30 días de la llamada (`purgarCaducadas` en
-  `lib/reservas/repo.ts`, hoy colgada del uso del panel; falta un disparo programado). Las IP del límite de
-  intentos de login solo viven en memoria.
+  `lib/reservas/repo.ts`). La purga corre sola desde el servidor: `instrumentation.ts` arranca
+  `lib/purga/programada.ts` (un minuto tras arrancar y cada 6 horas; registro `[purga] hecha: …` solo con
+  cuántas filas), porque la versión de Easypanel en uso no programa scripts en una App. También se dispara con el
+  uso del panel (`purgarSiToca`) y a mano con `POST /api/cron/purga` (exige `CRON_SECRET`). Nunca borra clientes,
+  documentos ni archivos. Las IP del límite de intentos de login solo viven en memoria.
 - **Esquema**: `lib/db/migraciones.ts`; se aplica solo al primer uso. Una migración ya publicada no se edita:
   se añade otra al final.
 - **Service worker** (`public/sw.js`): no cachea `/admin` ni `/api` (llevan datos de clientes). Subir `VERSION`
@@ -209,7 +212,7 @@ en la base; los de quien emite, en `EMPRESA_*` (`.env.example`).
   SHA-256, así que el enlace se ve una única vez al crearlo) que caduca a los 7 días; el cliente rellena los campos de
   la ficha (sin notas internas), validados con las mismas reglas (`leerAlta` usa `leerCliente`), y el admin los revisa
   y crea la ficha: en la misma transacción se borra el alta. Sin revisar se borra a los 30 días del envío
-  (`purgarAltas`, colgada de `purgarSiToca` y de `/api/cron/purga`). La página pública es la única ruta pública con
+  (`purgarAltas`, en la purga programada, en `purgarSiToca` y en `/api/cron/purga`). La página pública es la única ruta pública con
   datos de clientes: `force-dynamic`, `noindex`, `no-store`, `Referrer-Policy: no-referrer` (`next.config.ts`), fuera
   de `robots.ts` y del service worker, límite de envíos por IP solo en memoria, y el aviso al equipo
   (`aviso-alta.ts`) va SIN datos. Plazos y razonamiento: `docs/legal/conservacion-clientes-y-altas.md`; la política de

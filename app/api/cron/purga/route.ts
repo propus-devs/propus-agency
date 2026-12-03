@@ -8,15 +8,15 @@ export const dynamic = "force-dynamic"
 /**
  * POST /api/cron/purga — borra los datos que ya han cumplido su plazo (reservas
  * 30 días después de la llamada, bloqueos/huecos antiguos, enlaces de alta
- * caducados y altas sin revisar a los 30 días del envío). Pensada para que un
- * programador de tareas (cron de Easypanel o similar) la llame una vez al día:
+ * caducados y altas sin revisar a los 30 días del envío), A MANO. Lo diario ya lo
+ * hace el propio servidor cada 6 horas (`instrumentation.ts` → `lib/purga/programada.ts`)
+ * y también el uso normal del admin y de la web; esta ruta sirve para lanzarlo
+ * cuando se quiera o desde un programador externo:
  *
  *   curl -fsS -X POST -H "Authorization: Bearer $CRON_SECRET" https://propus.es/api/cron/purga
  *
  * Exige CRON_SECRET (24 caracteres o más). Sin él, la ruta responde 404: no hay
- * contraseña por defecto. Además, el borrado se dispara solo con el uso normal
- * del admin y de la web (como mucho una vez por hora); esta ruta lo garantiza
- * aunque no entre nadie.
+ * contraseña por defecto.
  */
 export async function POST(request: Request) {
   const secreto = process.env.CRON_SECRET

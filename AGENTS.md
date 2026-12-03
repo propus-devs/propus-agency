@@ -204,6 +204,16 @@ en la base; los de quien emite, en `EMPRESA_*` (`.env.example`).
   blanco y negro). Quien firma por Propus sale de `EMPRESA_REPRESENTANTE` y `EMPRESA_CARGO`.
 - **Conservación**: `conservar_hasta` solo se calcula (6 años lo aceptado o firmado, 12 meses lo que no cuajó, 30 días
   los borradores). El generador no borra nada solo hasta que los asesores confirmen los plazos.
+- **Alta de clientes por enlace** (`/admin/clientes/altas`, página pública `app/(es)/alta/[token]`, migración 008,
+  `lib/clientes/altas*.ts`): el admin crea un enlace de un solo uso (código de 256 bits; en la base SOLO su huella
+  SHA-256, así que el enlace se ve una única vez al crearlo) que caduca a los 7 días; el cliente rellena los campos de
+  la ficha (sin notas internas), validados con las mismas reglas (`leerAlta` usa `leerCliente`), y el admin los revisa
+  y crea la ficha: en la misma transacción se borra el alta. Sin revisar se borra a los 30 días del envío
+  (`purgarAltas`, colgada de `purgarSiToca` y de `/api/cron/purga`). La página pública es la única ruta pública con
+  datos de clientes: `force-dynamic`, `noindex`, `no-store`, `Referrer-Policy: no-referrer` (`next.config.ts`), fuera
+  de `robots.ts` y del service worker, límite de envíos por IP solo en memoria, y el aviso al equipo
+  (`aviso-alta.ts`) va SIN datos. Plazos y razonamiento: `docs/legal/conservacion-clientes-y-altas.md`; la política de
+  privacidad la recoge (fila 60 de `docs/legal/privacidad-trazabilidad.md`).
 - **IA con datos mínimos** (`lib/ia/`, opcional con `ANTHROPIC_API_KEY`): propone notas y revisa incoherencias.
   **La IA no recibe datos del cliente** (no hay acuerdo de tratamiento con el proveedor): la petición se construye solo
   con códigos y títulos de cláusulas, importes y lo que se escribe, tras cambiar por «[CLIENTE]» el nombre, NIF,
@@ -227,6 +237,7 @@ app/
     servicios/<nombre>/               # autoclinic, facturia, ruralprop, diseno-web-a-medida
     blog/  sobre-nosotros/  legal/    # Contenido
     reservar/  offline/               # Reserva pública de llamadas y página sin conexión
+    alta/[token]/                     # Alta de cliente desde su enlace personal (solo español, noindex)
   en/                                 # Inglés, bajo /en (layout raíz propio)
     page.tsx, not-found.tsx
     services/<nombre>/  about-us/  book-a-call/

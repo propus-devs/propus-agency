@@ -273,4 +273,28 @@ export const migraciones: Migracion[] = [
         add column contenido jsonb not null default '{}'::jsonb;
     `,
   },
+  {
+    id: "008-altas-de-clientes",
+    sql: `
+      -- Altas de clientes por enlace: el admin crea un enlace de un solo uso y el cliente rellena
+      -- sus datos. Datos personales: un enlace sin usar se borra al caducar (7 días) y un alta
+      -- enviada que nadie revisa, a los 30 días del envío (ver purgarAltas y
+      -- docs/legal/conservacion-clientes-y-altas.md). Al aceptarla, los datos pasan a "clientes"
+      -- y la fila se borra. Del enlace solo se guarda la huella (SHA-256), nunca el enlace.
+      create table altas_cliente (
+        id          uuid primary key default gen_random_uuid(),
+        huella      text not null unique check (huella ~ '^[0-9a-f]{64}$'),
+        -- Para quién es (lo escribe el admin; no lo ve el cliente).
+        nota        text not null default '' check (length(nota) <= 80),
+        creado_por  text not null check (creado_por in ('Xexu', 'Jesús')),
+        creado_en   timestamptz not null default now(),
+        caduca_en   timestamptz not null,
+        enviado_en  timestamptz,
+        datos       jsonb,
+        check ((enviado_en is null) = (datos is null))
+      );
+      create index altas_cliente_caduca_idx on altas_cliente (caduca_en);
+      create index altas_cliente_enviado_idx on altas_cliente (enviado_en);
+    `,
+  },
 ]

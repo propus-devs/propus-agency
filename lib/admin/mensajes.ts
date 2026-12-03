@@ -14,6 +14,8 @@ const OK: Record<string, string> = {
   barajado: "Listo: se esconden otros huecos (el mismo porcentaje).",
   "cliente-creado": "Cliente creado.",
   "cliente-guardado": "Cambios del cliente guardados.",
+  "enlace-anulado": "Enlace anulado: ya no sirve.",
+  "alta-descartada": "Alta descartada: sus datos se han borrado.",
   "clausula-creada": "Cláusula creada como borrador.",
   "clausula-guardada": "Cláusula guardada.",
   "clausula-validada": "Cláusula validada: ya se puede usar en documentos.",
@@ -59,6 +61,9 @@ const ERROR: Record<string, string> = {
   "cliente-largo": "Algún campo del cliente es demasiado largo.",
   "cliente-nif-repetido": "Ya hay un cliente con ese NIF o CIF.",
   "cliente-no-encontrado": "No se ha encontrado el cliente.",
+  "alta-no-encontrada":
+    "No se ha encontrado el alta: puede que ya la revisara tu socio o que se borrara al cumplir su plazo.",
+  "alta-nota-larga": "La nota es demasiado larga (80 caracteres como mucho).",
   "clausula-codigo":
     "El código tiene que ser como RESP-01: de dos a cinco letras, un guion y dos cifras (los del playbook legal).",
   "clausula-titulo": "Falta el título de la cláusula.",

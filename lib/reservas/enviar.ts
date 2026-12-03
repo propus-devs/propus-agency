@@ -29,7 +29,8 @@ type Reserva = {
   idioma: IdiomaCorreo
 }
 
-async function enviarUno(
+/** Envía un correo con Resend. Nunca lanza; los registros no llevan datos de la persona. */
+export async function enviarUno(
   clave: string,
   remitente: string,
   para: string,

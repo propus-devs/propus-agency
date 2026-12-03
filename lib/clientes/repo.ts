@@ -1,5 +1,5 @@
 import "server-only"
-import { consulta, transaccion } from "@/lib/db"
+import { consulta, transaccion, type Consulta } from "@/lib/db"
 import { camposCambiados, type Autor, type DatosCliente, type TipoPersona } from "./validacion"
 
 /**
@@ -115,20 +115,30 @@ export async function obtenerCliente(id: string): Promise<Cliente | null> {
  * declaración de actividad económica.
  */
 export async function crearCliente(datos: DatosCliente, por: Autor): Promise<string> {
-  return transaccion(async (q) => {
-    const filas = await q<{ id: string }>(
-      `insert into clientes (
-          tipo_persona, nombre_fiscal, nombre_comercial, nif, direccion, codigo_postal, municipio,
-          provincia, pais, email, telefono, representante, cargo_representante, dato_actividad,
-          notas, actividad_economica, creado_por
-        ) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15, true, $16)
-        returning id`,
-      [...valores(datos), por]
-    )
-    const id = filas[0].id
-    await q(`insert into cliente_eventos (cliente_id, evento, hecho_por) values ($1, 'creado', $2)`, [id, por])
-    return id
-  })
+  return transaccion((q) => insertarCliente(q, datos, por))
+}
+
+/**
+ * Inserta el cliente y su primer evento dentro de una transacción ya abierta (la usa también el
+ * alta por enlace, que en la misma transacción borra la solicitud). `detalle` dice de dónde vino.
+ */
+export async function insertarCliente(q: Consulta, datos: DatosCliente, por: Autor, detalle = ""): Promise<string> {
+  const filas = await q<{ id: string }>(
+    `insert into clientes (
+        tipo_persona, nombre_fiscal, nombre_comercial, nif, direccion, codigo_postal, municipio,
+        provincia, pais, email, telefono, representante, cargo_representante, dato_actividad,
+        notas, actividad_economica, creado_por
+      ) values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15, true, $16)
+      returning id`,
+    [...valores(datos), por]
+  )
+  const id = filas[0].id
+  await q(`insert into cliente_eventos (cliente_id, evento, detalle, hecho_por) values ($1, 'creado', $2, $3)`, [
+    id,
+    detalle,
+    por,
+  ])
+  return id
 }
 
 /**

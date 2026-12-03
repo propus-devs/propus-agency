@@ -197,13 +197,16 @@ export default function FormularioCliente({
   accion,
   inicial,
   id,
+  altaId,
   textoBoton,
 }: {
   accion: Accion
-  /** Valores con los que arranca (ficha de un cliente guardado). */
+  /** Valores con los que arranca (ficha de un cliente guardado, o lo que rellenó en su alta). */
   inicial?: ValoresCliente
   /** Solo al editar: el cliente que se guarda. */
   id?: string
+  /** Solo al revisar un alta por enlace: la que se convierte en cliente. */
+  altaId?: string
   textoBoton: string
 }) {
   const [estado, ejecutar] = useActionState(accion, ESTADO_INICIAL)
@@ -213,6 +216,7 @@ export default function FormularioCliente({
     <form key={estado.intento} action={ejecutar} className="vidrio space-y-6 rounded-xl border p-5 sm:p-6">
       <Aviso error={estado.error} />
       {id ? <input type="hidden" name="id" value={id} /> : null}
+      {altaId ? <input type="hidden" name="alta_id" value={altaId} /> : null}
       <Campos v={valores} textoBoton={textoBoton} />
     </form>
   )

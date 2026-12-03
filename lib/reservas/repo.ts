@@ -1,5 +1,6 @@
 import "server-only"
 import { consulta, transaccion } from "@/lib/db"
+import { purgarAltas } from "@/lib/clientes/altas-repo"
 import type { ConfigAgenda, DiaSemana, Franja } from "./huecos"
 
 /** Datos personales de las reservas: días que se conservan tras la llamada. */
@@ -238,12 +239,16 @@ export async function purgarCaducadas(): Promise<{ reservas: number; bloqueos: n
 
 const g = globalThis as typeof globalThis & { __propusUltimaPurga?: number }
 
-/** Purga como mucho una vez por hora; pensada para colgarla del uso normal del admin. */
+/**
+ * Purga como mucho una vez por hora; pensada para colgarla del uso normal del admin. Borra también
+ * las altas de clientes por enlace que han cumplido su plazo (lib/clientes/altas-repo.ts).
+ */
 export async function purgarSiToca(ahora = Date.now()): Promise<void> {
   if (g.__propusUltimaPurga && ahora - g.__propusUltimaPurga < 3_600_000) return
   g.__propusUltimaPurga = ahora
   try {
     await purgarCaducadas()
+    await purgarAltas()
   } catch (error) {
     g.__propusUltimaPurga = undefined
     console.error("[reservas] no se pudo purgar:", error)

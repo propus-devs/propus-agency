@@ -101,4 +101,4 @@ export const textoCopiasSeguridad =
   "Se hacen copias de seguridad cifradas, que se guardan en la Unión Europea."
 
 /** Fecha que se muestra al pie de la política. Poner el día real de publicación. */
-export const ultimaActualizacion = "12 de noviembre de 2026"
+export const ultimaActualizacion = "3 de diciembre de 2026"

@@ -1,12 +1,14 @@
 import { timingSafeEqual } from "node:crypto"
 import { hayBaseDeDatos } from "@/lib/db"
+import { purgarAltas } from "@/lib/clientes/altas-repo"
 import { purgarCaducadas } from "@/lib/reservas/repo"
 
 export const dynamic = "force-dynamic"
 
 /**
  * POST /api/cron/purga — borra los datos que ya han cumplido su plazo (reservas
- * 30 días después de la llamada y bloqueos/huecos antiguos). Pensada para que un
+ * 30 días después de la llamada, bloqueos/huecos antiguos, enlaces de alta
+ * caducados y altas sin revisar a los 30 días del envío). Pensada para que un
  * programador de tareas (cron de Easypanel o similar) la llame una vez al día:
  *
  *   curl -fsS -X POST -H "Authorization: Bearer $CRON_SECRET" https://propus.es/api/cron/purga
@@ -28,7 +30,9 @@ export async function POST(request: Request) {
   if (!hayBaseDeDatos()) return Response.json({ error: "sin-base-de-datos" }, { status: 503 })
 
   try {
-    return Response.json({ ok: true, ...(await purgarCaducadas()) }, { headers: { "Cache-Control": "no-store" } })
+    const reservas = await purgarCaducadas()
+    const altas = await purgarAltas()
+    return Response.json({ ok: true, ...reservas, altas }, { headers: { "Cache-Control": "no-store" } })
   } catch (error) {
     console.error("[cron] no se pudo purgar:", error)
     return Response.json({ ok: false }, { status: 500 })

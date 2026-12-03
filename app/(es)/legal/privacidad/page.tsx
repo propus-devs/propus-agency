@@ -88,10 +88,10 @@ const finalidades = [
     base: "Medidas precontractuales a petición tuya (art. 6.1.b RGPD): reservas la llamada para que hablemos de un posible servicio",
   },
   {
-    finalidad: "Ejecutar los contratos con clientes",
+    finalidad: "Preparar y ejecutar los contratos con clientes",
     datos:
-      "Datos de contacto y los necesarios para prestar el servicio contratado",
-    base: "Ejecución del contrato (art. 6.1.b)",
+      "Datos de contacto, los de tu alta como cliente (si nos los envías con tu enlace personal) y los necesarios para prestar el servicio contratado",
+    base: "Medidas precontractuales a petición tuya y ejecución del contrato (art. 6.1.b)",
   },
   {
     finalidad: "Facturación",
@@ -299,8 +299,10 @@ export default function PrivacidadPage() {
       <UL>
         <li>
           <B>Cómo contactar con nosotros:</B> por correo electrónico, por
-          teléfono o reservando una llamada en esta web. El formulario de
-          reserva de llamadas es el único formulario del sitio.
+          teléfono o reservando una llamada en esta web. El sitio tiene dos
+          formularios: el de reserva de llamadas, abierto a cualquiera, y el de
+          alta de clientes, al que solo se llega con un enlace personal que te
+          enviamos nosotros.
         </li>
         <li>
           <B>Reserva de llamadas:</B> el botón «Agendar llamada» te lleva a una
@@ -317,6 +319,20 @@ export default function PrivacidadPage() {
           servidor limita el número de reservas por hora.
         </li>
         <li>
+          <B>Alta de clientes:</B> cuando vamos a prepararte un presupuesto o un
+          contrato, podemos enviarte un enlace personal para que rellenes tus
+          datos: si eres empresa o autónomo, NIF, nombre fiscal y comercial,
+          domicilio, correo, teléfono, quién firma y su cargo, y un dato que
+          respalde tu actividad profesional. El enlace sirve una sola vez y
+          caduca a los 7 días. Los datos se guardan en nuestra base de datos, los
+          ve únicamente el equipo de Propus y se usan para preparar el
+          presupuesto, el contrato y la facturación. Si no llegan a formar parte
+          de una ficha de cliente, se eliminan 30 días después de enviarlos. Al
+          recibirlos, el equipo recibe un aviso por correo que no incluye
+          ninguno de tus datos. Para evitar abusos, el servidor limita el número
+          de envíos por hora.
+        </li>
+        <li>
           <B>Llamadas telefónicas:</B> las llamadas al número de teléfono de
           Propus pasan por Twilio Inc., que registra el número que llama, la
           fecha y la duración. Propus no graba las llamadas.
@@ -325,9 +341,9 @@ export default function PrivacidadPage() {
           <B>Datos técnicos:</B> para servirte la web, el servidor procesa de
           forma transitoria tu dirección IP y datos técnicos de tu navegador.
           Propus no almacena tu dirección IP en registros de acceso ni en
-          ningún otro sitio. Al reservar una llamada, el servidor usa tu
-          dirección IP unos instantes, sólo en memoria, para limitar el número
-          de reservas por hora; no se guarda. No usamos herramientas de
+          ningún otro sitio. Al reservar una llamada o enviar tus datos de alta,
+          el servidor usa tu dirección IP unos instantes, sólo en memoria, para
+          limitar el número de envíos por hora; no se guarda. No usamos herramientas de
           analítica, de perfilado ni de publicidad.
         </li>
       </UL>
@@ -674,6 +690,11 @@ export default function PrivacidadPage() {
           eliminan.
           {estado.purgaReservasProgramada &&
             " El borrado se ejecuta cada día de forma automática."}
+        </li>
+        <li>
+          <B>Altas de clientes por enlace:</B> si no llegan a formar parte de
+          una ficha de cliente, 30 días desde que las envías; los enlaces que no
+          se usan se eliminan al caducar, a los 7 días.
         </li>
         <li>
           <B>Clientes:</B> mientras dure la relación contractual y, después,

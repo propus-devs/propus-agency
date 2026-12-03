@@ -1,11 +1,12 @@
 import Link from "next/link"
-import { Plus } from "lucide-react"
+import { Link as LinkIcon, Plus } from "lucide-react"
 import Aviso from "@/components/admin/Aviso"
 import Pagina from "@/components/admin/Pagina"
 import SinBaseDeDatos from "@/components/admin/SinBaseDeDatos"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { exigirAdmin } from "@/lib/admin/sesion"
+import { contarRecibidas } from "@/lib/clientes/altas-repo"
 import { listarClientes } from "@/lib/clientes/repo"
 import { NOMBRE_TIPO_PERSONA } from "@/lib/clientes/validacion"
 import { hayBaseDeDatos } from "@/lib/db"
@@ -28,7 +29,7 @@ export default async function PaginaClientes({
     )
   }
 
-  const clientes = await listarClientes(busqueda)
+  const [clientes, recibidas] = await Promise.all([listarClientes(busqueda), contarRecibidas()])
 
   return (
     <Pagina
@@ -56,6 +57,10 @@ export default async function PaginaClientes({
             Buscar
           </Button>
         </form>
+        <Link href="/admin/clientes/altas" className={cn(buttonVariants({ variant: "outline", size: "sm" }))}>
+          <LinkIcon aria-hidden />
+          Altas por enlace{recibidas > 0 ? ` (${recibidas} por revisar)` : ""}
+        </Link>
         <Link href="/admin/clientes/nuevo" className={cn(buttonVariants({ size: "sm" }))}>
           <Plus aria-hidden />
           Nuevo cliente

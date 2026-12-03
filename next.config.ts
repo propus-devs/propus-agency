@@ -65,6 +65,16 @@ const nextConfig: NextConfig = {
         headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
       },
       {
+        // Alta de clientes por enlace: la URL lleva un código personal. Fuera de buscadores y de
+        // cachés, y sin cabecera Referer: el enlace no sale hacia ninguna otra web.
+        source: "/alta/:path*",
+        headers: [
+          { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
+          { key: "Cache-Control", value: "no-store" },
+          { key: "Referrer-Policy", value: "no-referrer" },
+        ],
+      },
+      {
         // Escena 3D auto-hospedada: contenido inmutable (si cambia, se renombra)
         source: "/spline/:path*",
         headers: [

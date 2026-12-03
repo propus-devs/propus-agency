@@ -8,18 +8,37 @@
  */
 
 /* ── Precio ───────────────────────────────────────────────────────────────
-   Decidido el 2026-11-14: «99 € la consulta, 45 € cada profesional más».
-   Sustituye al esquema por topes de citas, que calibraba los topes muy por
-   debajo del uso real de una clínica. Importes sin IVA.
+   Decidido el 2026-11-24: dos planes, Básico y Pro, cada uno con «la consulta
+   (1 podólogo) y tanto por cada podólogo más». Sustituye al plan único de
+   99 € + 45 € del 2026-11-14. Importes sin IVA, sin alta y sin permanencia.
 
    Dos cosas que NO se publican, por decisión de planes-auto-clinic/PRICING.md:
    el alta (palanca de negociación) y el prepago anual (última palanca de
-   cierre). Por eso ALTA vive aquí pero no aparece en la página. */
+   cierre). Por eso ALTA vive aquí pero no aparece en la página. Tampoco se
+   publica ningún programa de fundadores: si hay un precio especial lo pacta
+   Xexu en persona y va en el contrato como condición particular. */
 
-/** Cuota mensual de la consulta de un profesional. */
-export const CUOTA_BASE = 99
-/** Lo que suma cada profesional a partir del segundo. */
-export const CUOTA_PROFESIONAL = 45
+export type Plan = "basico" | "pro"
+
+export const PLANES: Record<
+  Plan,
+  {
+    /** Cuota mensual de la consulta de un profesional. */
+    cuotaBase: number
+    /** Lo que suma cada profesional a partir del segundo. */
+    cuotaProfesional: number
+    /**
+     * Tope de uso justo: conversaciones del agente por profesional y mes.
+     * El uso real de una clínica con mucho movimiento ronda las 150-200: el
+     * Básico lo cubre con holgura y el Pro lo triplica.
+     */
+    conversaciones: number
+  }
+> = {
+  basico: { cuotaBase: 59, cuotaProfesional: 25, conversaciones: 250 },
+  pro: { cuotaBase: 99, cuotaProfesional: 45, conversaciones: 500 },
+}
+
 /**
  * Hasta cuántos profesionales se publica la tarifa. A partir del siguiente va
  * por presupuesto: es donde el margen baja del 60 % y donde más soporte
@@ -27,13 +46,49 @@ export const CUOTA_PROFESIONAL = 45
  */
 export const PROFESIONALES_PUBLICADOS = 4
 
+/* Extras. Los mensajes de marketing de WhatsApp los cobra Meta más caros que
+   los de servicio (en España, entre 0,05 y 0,07 € cada uno según la fuente):
+   de ahí que el recall lleve cupo propio y no vaya en las conversaciones.
+   Ninguno de los extras existe todavía en el producto: en la web llevan la
+   etiqueta «Próximamente» hasta que se activen (antes de enero de 2027).
+
+   Fijados el 2026-11-25 con una regla: el Básico con los dos extras suma lo
+   mismo que el Pro (59 + 25 + 15 = 99 €) y aun así le faltan el esquema del
+   pie, el agente a medida, la facturación y el OCR. Lo vigila
+   lib/autoclinic-pricing.test.mjs.
+
+   Los huecos de última hora van por CORREO (Resend), no por WhatsApp: no gastan
+   cupo de marketing y su coste es casi nulo. NO se publica cuántos pacientes
+   reciben el aviso por hueco (internamente, un máximo pequeño); sí el tope
+   mensual de correos. */
+
+/** Recordatorio 3 h antes de la cita, solo a quien no confirmó el de 24 h. */
+export const RECORDATORIO_3H = 9
 /**
- * Tope de uso justo: conversaciones del agente por profesional y mes.
- * Una clínica con mucho movimiento se queda sobre las 150-200, así que está
- * puesto a unas tres veces el uso real. Se publica porque es un argumento de
- * venta frente a quien incluye 1.000 respuestas para toda la clínica.
+ * Recall de pacientes que llevan mucho sin contacto, como extra del Básico.
+ * Coste nuestro: RECALL_BASICO_MENSAJES × ~0,065 € ≈ 6,5 € al mes como mucho.
  */
-export const TOPE_CONVERSACIONES = 500
+export const RECALL_BASICO = 25
+/**
+ * Autocompletar huecos de última hora (por correo), como extra del Básico.
+ * Coste nuestro: ≈ 0 (un correo de Resend cuesta menos de 0,001 €).
+ */
+export const HUECOS_BASICO = 15
+/** Tope de uso justo de correos al mes de los huecos de última hora. */
+export const HUECOS_CORREOS_MES = 3000
+/**
+ * Mensajes de marketing de WhatsApp al mes que trae el Pro dentro de la cuota
+ * para el recall. Más que los del extra del Básico (100), para que el Pro
+ * siga siendo el más completo; se amplía si se queda corto.
+ */
+export const MARKETING_PRO_MENSAJES = 150
+/** Mensajes de marketing de WhatsApp al mes del extra de recall del Básico. */
+export const RECALL_BASICO_MENSAJES = 100
+/**
+ * Pack para ampliar los mensajes de marketing. A 0,12 € el mensaje es casi el
+ * doble de lo que nos cobra Meta: no se pierde dinero aunque suba la tarifa.
+ */
+export const PACK_MARKETING = { mensajes: 100, precio: 12 } as const
 
 /** Alta y puesta en marcha, pago único. No se publica en la web. */
 export const ALTA = 300
@@ -44,29 +99,40 @@ export const MAX_PROFESIONALES = 20
 /** Semanas por mes (52 / 12), para pasar de horas semanales a mensuales. */
 export const SEMANAS_POR_MES = 4.33
 
-/** Cuota mensual: la base más cada profesional a partir del segundo. */
-export function cuotaMensual(profesionales: number): number {
-  const n = Math.min(
+function acotar(profesionales: number): number {
+  return Math.min(
     MAX_PROFESIONALES,
     Math.max(MIN_PROFESIONALES, Math.round(profesionales))
   )
-  return CUOTA_BASE + CUOTA_PROFESIONAL * (n - 1)
+}
+
+/**
+ * Cuota mensual: la base más cada profesional a partir del segundo. Sin plan,
+ * el Pro: es el recomendado y el que da el balance más prudente.
+ */
+export function cuotaMensual(profesionales: number, plan: Plan = "pro"): number {
+  const { cuotaBase, cuotaProfesional } = PLANES[plan]
+  return cuotaBase + cuotaProfesional * (acotar(profesionales) - 1)
 }
 
 /** Conversaciones del agente incluidas al mes con ese número de profesionales. */
-export function conversacionesIncluidas(profesionales: number): number {
-  const n = Math.min(
-    MAX_PROFESIONALES,
-    Math.max(MIN_PROFESIONALES, Math.round(profesionales))
-  )
-  return TOPE_CONVERSACIONES * n
+export function conversacionesIncluidas(
+  profesionales: number,
+  plan: Plan = "pro"
+): number {
+  return PLANES[plan].conversaciones * acotar(profesionales)
 }
 
 /** Los tramos que se publican en la página: de 1 a PROFESIONALES_PUBLICADOS. */
-export function tramosPublicados(): { profesionales: number; cuota: number }[] {
+export function tramosPublicados(): {
+  profesionales: number
+  basico: number
+  pro: number
+}[] {
   return Array.from({ length: PROFESIONALES_PUBLICADOS }, (_, i) => ({
     profesionales: i + 1,
-    cuota: cuotaMensual(i + 1),
+    basico: cuotaMensual(i + 1, "basico"),
+    pro: cuotaMensual(i + 1, "pro"),
   }))
 }
 

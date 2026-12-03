@@ -13,10 +13,14 @@ const iconos = [InfoIcon, CalendarPlusIcon, CalendarMinusIcon, ZapIcon, BellRing
 interface Funcion {
   title: string
   points: [string, string, string]
+  /* Aún no existe en el producto: lleva la etiqueta y no se presenta como algo que ya funciona.
+     Cuando se active, se quita la marca y se reescribe en presente. */
+  proximamente?: boolean
 }
 
 interface Textos {
   etiqueta: string
+  proximamente: string
   titulo: [string, string]
   subtitulo: string
   funciones: [Funcion, Funcion, Funcion, Funcion, Funcion, Funcion]
@@ -25,7 +29,8 @@ interface Textos {
 const textos: Record<Lang, Textos> = {
   es: {
     etiqueta: "Funcionalidades",
-    titulo: ["Todo lo que hace el agente ", "sin descanso"],
+    proximamente: "Próximamente",
+    titulo:["Todo lo que hace el agente ", "sin descanso"],
     subtitulo:
       "Desde la primera pregunta hasta el recordatorio final, el agente gestiona el ciclo completo.",
     funciones: [
@@ -54,12 +59,13 @@ const textos: Record<Lang, Textos> = {
         ],
       },
       {
-        title: "Rellena huecos de última hora",
+        title: "Huecos de última hora",
         points: [
-          "Cuando se cancela una cita, el agente contacta a pacientes en espera.",
-          "Propone el hueco disponible y lo cubre sin intervención humana.",
-          "Elimina el tiempo muerto imprevisto en la agenda.",
+          "Si se cancela una cita con menos de 24 horas, se avisa por correo a pacientes que podrían ocuparla.",
+          "Se queda el hueco el primero que responde, sin que la clínica tenga que llamar.",
+          "Menos tiempo muerto imprevisto en la agenda.",
         ],
+        proximamente: true,
       },
       {
         title: "Recordatorios automáticos",
@@ -81,7 +87,8 @@ const textos: Record<Lang, Textos> = {
   },
   en: {
     etiqueta: "Features",
-    titulo: ["Everything the agent does ", "non-stop"],
+    proximamente: "Coming soon",
+    titulo:["Everything the agent does ", "non-stop"],
     subtitulo:
       "From the first question to the final reminder, the agent handles the whole cycle.",
     funciones: [
@@ -110,12 +117,13 @@ const textos: Record<Lang, Textos> = {
         ],
       },
       {
-        title: "Fills last-minute gaps",
+        title: "Last-minute slots",
         points: [
-          "When an appointment is cancelled, the agent contacts patients on the waiting list.",
-          "It offers the available slot and fills it with no human involvement.",
-          "Eliminates unexpected downtime in the schedule.",
+          "If an appointment is cancelled less than 24 hours ahead, patients who could take it are notified by email.",
+          "The first one to reply gets the slot, without the clinic having to call anyone.",
+          "Less unexpected downtime in the schedule.",
         ],
+        proximamente: true,
       },
       {
         title: "Automatic reminders",
@@ -164,8 +172,15 @@ export default function WhaFeatures({ lang = "es" }: { lang?: Lang }) {
                 key={i}
                 className="flex flex-col gap-4 rounded-2xl border border-white/8 bg-wha-card/60 p-6 backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-wha/30 hover:shadow-xl hover:shadow-wha/5"
               >
-                <div className="flex size-11 items-center justify-center rounded-xl bg-wha/12">
-                  <Icon className="size-5 text-wha" />
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex size-11 items-center justify-center rounded-xl bg-wha/12">
+                    <Icon className="size-5 text-wha" />
+                  </div>
+                  {f.proximamente && (
+                    <span className="rounded-full border border-wha-teal/30 bg-wha-teal/10 px-2.5 py-1 text-[11px] font-semibold text-wha-teal">
+                      {t.proximamente}
+                    </span>
+                  )}
                 </div>
                 <h3 className="text-base font-semibold leading-tight text-wha-fg">{f.title}</h3>
                 <ul className="flex flex-col gap-2.5">

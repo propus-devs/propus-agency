@@ -27,7 +27,7 @@ const textos: Record<Lang, Textos> = {
     pastilla: "Gestión y agente de WhatsApp · Podología",
     titulo: ["Tu consulta de podología ", "nunca pierde una cita."],
     descripcion:
-      "El programa de gestión de tu clínica y un agente de IA en WhatsApp, en el mismo sitio: responde, agenda, recuerda y rellena huecos las 24 horas, y lo escribe en la agenda y en la historia clínica. Hecho sólo para podólogos.",
+      "El programa de gestión de tu clínica y un agente de IA en WhatsApp, en el mismo sitio: responde, agenda y recuerda las citas las 24 horas, y lo escribe en la agenda y en la historia clínica. Hecho sólo para podólogos.",
     demo: "Solicita una demo",
     funcionalidades: "Ver funcionalidades",
     enLinea: "En línea",
@@ -43,7 +43,7 @@ const textos: Record<Lang, Textos> = {
     pastilla: "Management and WhatsApp agent · Podiatry",
     titulo: ["Your podiatry practice ", "never loses an appointment."],
     descripcion:
-      "Your clinic's management software and an AI agent on WhatsApp, in the same place: it answers, books, reminds and fills gaps 24 hours a day, and writes it into the schedule and the clinical record. Built for podiatrists only.",
+      "Your clinic's management software and an AI agent on WhatsApp, in the same place: it answers, books and sends reminders 24 hours a day, and writes it into the schedule and the clinical record. Built for podiatrists only.",
     demo: "Request a demo",
     funcionalidades: "See features",
     enLinea: "Online",

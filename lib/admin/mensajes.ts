@@ -12,6 +12,24 @@ const OK: Record<string, string> = {
   "bloqueo-borrado": "Bloqueo eliminado.",
   "reserva-cancelada": "Reserva cancelada.",
   barajado: "Listo: se esconden otros huecos (el mismo porcentaje).",
+  "cliente-creado": "Cliente creado.",
+  "cliente-guardado": "Cambios del cliente guardados.",
+  "clausula-creada": "Cláusula creada como borrador.",
+  "clausula-guardada": "Cláusula guardada.",
+  "clausula-validada": "Cláusula validada: ya se puede usar en documentos.",
+  "clausula-retirada": "Cláusula retirada: no se ofrecerá en documentos nuevos.",
+  "clausula-version-creada": "Nueva versión creada como borrador, con el mismo texto.",
+  "documento-creado": "Documento creado como borrador.",
+  "documento-guardado": "Versión nueva guardada.",
+  "documento-sin-cambios": "No había cambios: no se ha creado ninguna versión.",
+  "documento-enviado": "Documento marcado como enviado. Ya no se puede editar.",
+  "documento-aceptado": "Presupuesto marcado como aceptado.",
+  "documento-firmado": "Documento marcado como firmado.",
+  "documento-rechazado": "Documento marcado como rechazado.",
+  "documento-caducado": "Documento marcado como caducado.",
+  "documento-anulado": "Documento anulado.",
+  "plantilla-guardada": "Plantilla guardada con las cláusulas de este documento.",
+  "archivo-subido": "Archivo guardado en el cliente.",
 }
 
 const ERROR: Record<string, string> = {
@@ -26,6 +44,72 @@ const ERROR: Record<string, string> = {
   "bloqueo-orden": "El bloqueo tiene que terminar después de empezar.",
   "reserva-no-encontrada": "No se ha encontrado la reserva (puede que ya estuviera cancelada).",
   "hueco-no-valido": "Ese hueco ya no existe en el horario o está reservado o bloqueado.",
+  "hecho-por": "Indica quién hace el cambio: Xexu o Jesús.",
+  "cliente-tipo": "Elige si el cliente es una sociedad o una persona física.",
+  "cliente-nombre": "Falta el nombre fiscal del cliente (el que irá en el contrato).",
+  "cliente-nif": "Falta el NIF o CIF del cliente.",
+  "cliente-nif-invalido":
+    "El NIF o CIF no es válido (revisa la letra o el dígito de control). Si el cliente no es de España, cambia el país.",
+  "cliente-email": "El correo del cliente no parece válido.",
+  "cliente-telefono": "El teléfono del cliente no parece válido.",
+  "cliente-sin-actividad":
+    "Propus sólo contrata con quien lo hace para su actividad profesional o empresarial. Marca la declaración si es el caso; si no, no se puede registrar.",
+  "cliente-sin-dato-actividad":
+    "Una persona física necesita un dato que respalde su actividad (alta de autónomo, colegiación, registro turístico…).",
+  "cliente-largo": "Algún campo del cliente es demasiado largo.",
+  "cliente-nif-repetido": "Ya hay un cliente con ese NIF o CIF.",
+  "cliente-no-encontrado": "No se ha encontrado el cliente.",
+  "clausula-codigo":
+    "El código tiene que ser como RESP-01: de dos a cinco letras, un guion y dos cifras (los del playbook legal).",
+  "clausula-titulo": "Falta el título de la cláusula.",
+  "clausula-largo": "El título o el texto de la cláusula es demasiado largo.",
+  "clausula-variable":
+    "Hay una variable mal escrita. Se escriben así: {{plazo_dias}} (minúsculas, cifras y guion bajo, con dos llaves a cada lado).",
+  "clausula-asesor": "Escribe el nombre de quien ha validado el texto (el asesor o la gestoría).",
+  "clausula-fecha": "La fecha de validación no es válida o es futura.",
+  "clausula-codigo-repetido":
+    "Ya existe una cláusula con ese código. Para cambiar su texto, abre la cláusula y crea una versión nueva.",
+  "clausula-no-encontrada": "No se ha encontrado la cláusula.",
+  "clausula-no-editable":
+    "Esa versión ya está validada o retirada y no se puede editar. Crea una versión nueva desde ella.",
+  "clausula-sin-texto": "No se puede validar una cláusula sin texto.",
+  "doc-no-encontrado": "No se ha encontrado el documento.",
+  "doc-titulo": "Falta el título del documento.",
+  "doc-largo": "Algún texto del documento es demasiado largo.",
+  "doc-iva": "El IVA tiene que ser un porcentaje entero entre 0 y 30.",
+  "doc-partida-concepto": "Hay una partida con importe pero sin concepto.",
+  "doc-partida-precio": "El precio de una partida no es válido. Escríbelo como 950 o 950,50.",
+  "doc-partida-cantidad": "La cantidad de una partida tiene que ser un número entero de 1 en adelante.",
+  "doc-no-editable": "Este documento ya no es un borrador: no se puede editar.",
+  "doc-version-cambiada":
+    "Otra persona ha guardado una versión mientras tú editabas. No se ha guardado nada tuyo: recarga la página para ver su versión y vuelve a aplicar tus cambios.",
+  "doc-transicion": "Ese cambio de estado no está permitido desde el estado actual.",
+  "doc-clausula-no-validada": "El documento lleva una cláusula que no está validada.",
+  "doc-falta-firmado": "Antes de marcarlo como firmado, archiva el PDF firmado en este documento.",
+  "doc-datos": "Faltan datos para crear el documento: cliente, tipo y servicio.",
+  "plantilla-repetida": "Ya hay una plantilla con ese nombre.",
+  "plantilla-nombre": "Escribe un nombre para la plantilla.",
+  "emitir-sin-titulo": "Falta el título del documento.",
+  "emitir-sin-partidas": "Un presupuesto necesita al menos una partida con importe.",
+  "emitir-sin-clausulas": "Un contrato necesita al menos una cláusula.",
+  "emitir-clausula-no-validada": "Hay una cláusula sin validar o retirada.",
+  "emitir-faltan-variables": "Faltan datos por rellenar en el texto.",
+  "emitir-caracteres":
+    "El texto lleva caracteres que el PDF no sabe dibujar (símbolos raros, flechas, emojis…). Descarga el borrador, busca los «?» y cámbialos.",
+  "emitir-faltan-datos-propus":
+    "Faltan los datos de Propus (EMPRESA_NOMBRE, EMPRESA_IDENTIFICACION y EMPRESA_DOMICILIO en las variables de entorno).",
+  "ia-no-configurada": "La IA no está configurada: falta ANTHROPIC_API_KEY en las variables de entorno.",
+  "ia-datos-personales":
+    "Hay algo que parece un dato personal (correo, teléfono o NIF) que no es del cliente conocido. Quítalo antes de usar la IA: no debe ver datos de personas.",
+  "ia-demasiadas": "Demasiadas peticiones a la IA en la última hora. Espera un rato.",
+  "ia-limite": "La IA está saturada o sin saldo. Inténtalo más tarde.",
+  "ia-error": "La IA no ha podido contestar.",
+  "ia-tiempo": "La IA ha tardado demasiado en contestar.",
+  "ia-vacia": "La IA no ha devuelto nada.",
+  "archivo-vacio": "El archivo está vacío.",
+  "archivo-grande": "El archivo pesa más de 10 MB.",
+  "archivo-tipo": "Sólo se admiten PDF, PNG y JPEG (se comprueba el contenido, no la extensión).",
+  "archivo-datos": "Faltan datos para archivar el fichero: elige el cliente y el tipo.",
 }
 
 const ERROR_HORARIO: Record<string, string> = {

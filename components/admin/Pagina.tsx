@@ -9,6 +9,9 @@ const ENLACES = [
   { id: "calendario", href: "/admin/calendario", texto: "Calendario" },
   { id: "horarios", href: "/admin/horarios", texto: "Horario y ajustes" },
   { id: "bloqueos", href: "/admin/bloqueos", texto: "Días bloqueados" },
+  { id: "clientes", href: "/admin/clientes", texto: "Clientes" },
+  { id: "documentos", href: "/admin/documentos", texto: "Documentos" },
+  { id: "clausulas", href: "/admin/clausulas", texto: "Cláusulas" },
 ] as const
 
 export type SeccionAdmin = (typeof ENLACES)[number]["id"]

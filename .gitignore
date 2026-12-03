@@ -52,6 +52,13 @@ next-env.d.ts
 /apartados-Autoclinic-explicados.md
 # Plan interno de SEO y rediseño (auditoría, decisiones pendientes).
 /PLAN-SEO-REDISENO.md
+# Borradores de contratos (encargo de tratamiento, condiciones por servicio…).
+# Mientras no los hayan validado los asesores no deben acabar en GitHub: un
+# borrador público se puede leer como si fuera el texto definitivo.
+/docs/contratos-internos/
+# Contratos reales de clientes usados como ejemplo (llevan datos personales y
+# condiciones comerciales de verdad): nunca deben llegar a GitHub.
+/contratosejemplo/
 
 # Másteres de las portadas del blog generadas con Nano Banana Pro (2752x1536,
 # ~2 MB cada una). Se conservan en local para poder reexportar a mayor tamaño,

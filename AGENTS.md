@@ -164,6 +164,42 @@ DigitalOcean). La web pública sigue siendo estática; solo `/admin` y la futura
 - **Pruebas**: `npm test` (`node --test`, archivos `*.test.mjs`; lo que prueban no importa nada de Next).
   Base local sin Docker: `npm run db:dev` (puerto 5433) y `.env.local` con `DATABASE_URL`/`DATABASE_POOL_MAX`.
 
+### Generador de contratos y presupuestos (`/admin/clientes`, `/admin/clausulas`, `/admin/documentos`)
+
+Clientes, biblioteca de cláusulas, presupuestos, contratos y contratos de encargo con versiones, PDF y archivo
+por cliente. Lo usa solo el admin compartido (dos personas): **cada cambio pide «Hecho por» (Xexu o Jesús)** y queda
+en un historial. **Este repositorio es público:** el texto de las cláusulas y los datos de los clientes viven SOLO
+en la base; los de quien emite, en `EMPRESA_*` (`.env.example`).
+
+- **Rutas de fichero bajo `/admin`**: la cookie de sesión tiene `path=/admin`, así que el PDF
+  (`app/admin/documentos/[id]/pdf`) y el archivo (`app/admin/archivos`: POST de subida, `[id]` de descarga) cuelgan
+  de ahí y empiezan por `exigirAdmin()`. La subida es una ruta y no una acción porque una acción tiene un tope de 1 MB.
+  Se valida el tipo REAL del fichero por sus primeros bytes (PDF, PNG o JPEG), no por la extensión.
+- **Formularios largos** (cliente, cláusula, editor del documento) usan `useActionState`: ante un error la acción
+  devuelve el código y todo lo escrito (`lib/admin/estado-formulario.ts`) y no redirige, para no perder un contrato
+  a medias. Los cortos siguen la regla de siempre (redirect con `?ok=`/`?error=`). Una acción de formulario vacía los
+  campos al terminar: lo que no deba vaciarse (la IA) se llama desde un manejador, no desde `action`/`formAction`.
+- **Reglas que impone la base, con pruebas** (no solo la pantalla): `check` de clientes (actividad económica), un
+  borrador por código de cláusula, validar exige asesor y fecha, no se pasa a `enviado` con una cláusula no validada,
+  no se marca `firmado` sin un `pdf_firmado` archivado, un documento solo se edita en borrador y cada guardado es una
+  versión nueva (con `version_base` para no pisar a la otra persona), autores solo Xexu o Jesús.
+- **Cláusulas**: una versión validada no se edita (se crea otra); la vigente de un código es la validada más reciente;
+  un documento guarda la versión concreta (`id`). Variables `{{nombre}}`: las automáticas (cliente, fecha, número,
+  `propus_*`) las rellena el servidor al montar (`lib/documentos/montaje.ts`) y mandan sobre las manuales.
+- **PDF** (`lib/documentos/pdf.ts`, `pdf-lib`): fuentes estándar y salida determinista (mismos bytes para el mismo
+  documento). El PDF oficial se genera y se archiva al pasar a `enviado`; un borrador o una versión anterior se
+  generan al vuelo, con marca de agua.
+- **Conservación**: `conservar_hasta` solo se calcula (6 años lo aceptado o firmado, 12 meses lo que no cuajó, 30 días
+  los borradores). El generador no borra nada solo hasta que los asesores confirmen los plazos.
+- **IA con datos mínimos** (`lib/ia/`, opcional con `ANTHROPIC_API_KEY`): propone notas y revisa incoherencias.
+  **La IA no recibe datos del cliente** (no hay acuerdo de tratamiento con el proveedor): la petición se construye solo
+  con códigos y títulos de cláusulas, importes y lo que se escribe, tras cambiar por «[CLIENTE]» el nombre, NIF,
+  domicilio y contacto conocidos y rechazar lo que parezca un dato personal. No se registra lo que se manda ni lo que
+  vuelve. No inventa cláusulas. Quien toque `lib/ia/minimo.ts` debe mantener sus pruebas.
+- **Pruebas**: lógica pura con `node --test` (`lib/{clientes,clausulas,documentos,archivos,ia}/*.test.mjs`) y los
+  repositorios contra el esquema real en PGlite en memoria (`*/repo.test.mjs`, ayudas en `lib/db/pruebas/`).
+  La migración nueva va al final de `lib/db/migraciones.ts`; las ya publicadas no se editan.
+
 ---
 
 ## Estructura de archivos
@@ -179,7 +215,7 @@ app/
   en/                                 # Inglés, bajo /en (layout raíz propio)
     page.tsx, not-found.tsx
     services/<nombre>/  about-us/  book-a-call/
-  admin/                              # Panel de reservas (dinámico, protegido con exigirAdmin)
+  admin/                              # Panel: reservas, clientes, cláusulas y documentos (dinámico, exigirAdmin)
   api/                                # reservas (huecos y reserva) y cron/purga
 
 components/
@@ -191,6 +227,8 @@ components/
 lib/
   utils.ts, site.ts, blog.ts, tema-claro.ts, privacidad-estado.ts, root-shell.tsx
   i18n/ admin/ db/ http/ reservas/    # Idiomas, sesión, Postgres, utilidades HTTP, agenda y reservas
+  clientes/ clausulas/ documentos/    # Generador de contratos: clientes, cláusulas, documentos y PDF
+  archivos/ ia/                       # Archivo por cliente (PDF en la base) e IA con datos mínimos
 
 docs/                 # Notas internas (blog, legal)
 scripts/              # Utilidades: hash de contraseña, favicons, descarga de la escena Spline

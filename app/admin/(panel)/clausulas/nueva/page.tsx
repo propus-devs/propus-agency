@@ -13,7 +13,7 @@ export default async function PaginaNuevaClausula() {
     <Pagina
       actual="clausulas"
       titulo="Nueva cláusula"
-      descripcion="Se crea como borrador. No se puede usar en un documento hasta que el asesor la valide."
+      descripcion="Se crea como borrador. Ya se puede poner en un documento, pero el documento no se podrá enviar hasta que el asesor la valide."
     >
       <Link
         href="/admin/clausulas"

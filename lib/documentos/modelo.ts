@@ -49,12 +49,20 @@ export function formatearNumero(tipo: TipoDocumento, anio: number, secuencia: nu
 
 // ── Contenido de una versión ───────────────────────────────────────────────
 
-export const PERIODICIDADES = ["unico", "mensual"] as const
+export const PERIODICIDADES = ["unico", "mensual", "anual"] as const
 export type Periodicidad = (typeof PERIODICIDADES)[number]
 
 export const NOMBRE_PERIODICIDAD: Record<Periodicidad, string> = {
   unico: "Pago único",
   mensual: "Al mes",
+  anual: "Al año",
+}
+
+/** «€/mes» y «€/año» para los resúmenes; el pago único no lleva coletilla. */
+export const SUFIJO_PERIODICIDAD: Record<Periodicidad, string> = {
+  unico: "",
+  mensual: " al mes",
+  anual: " al año",
 }
 
 export type Partida = {
@@ -63,6 +71,12 @@ export type Partida = {
   /** Precio de una unidad, sin IVA, en céntimos. */
   precioCent: number
   periodicidad: Periodicidad
+  /**
+   * Lo que valdría una unidad si lo incluido se contratara por separado (sin IVA,
+   * en céntimos). Solo informativo: sirve para enseñar «valor X € → tu cuota Y €».
+   * Sin él, la partida no presume de nada.
+   */
+  valorCent?: number
 }
 
 /** Una cláusula elegida: la versión CONCRETA (una validada ya no cambia). */
@@ -154,24 +168,77 @@ export type Totales = {
   mensualBase: number
   mensualIva: number
   mensualTotal: number
+  anualBase: number
+  anualIva: number
+  anualTotal: number
 }
 
-/** Bases, IVA y totales de los pagos únicos y de los mensuales, por separado. */
+/** Bases, IVA y totales de los pagos únicos, los mensuales y los anuales, por separado. */
 export function totales(partidas: Partida[], ivaPct: number): Totales {
   const suma = (p: Periodicidad) =>
     partidas.filter((x) => x.periodicidad === p).reduce((a, x) => a + importeDePartida(x), 0)
+  const iva = (base: number) => Math.round((base * ivaPct) / 100)
   const unicoBase = suma("unico")
   const mensualBase = suma("mensual")
-  const unicoIva = Math.round((unicoBase * ivaPct) / 100)
-  const mensualIva = Math.round((mensualBase * ivaPct) / 100)
+  const anualBase = suma("anual")
   return {
     unicoBase,
-    unicoIva,
-    unicoTotal: unicoBase + unicoIva,
+    unicoIva: iva(unicoBase),
+    unicoTotal: unicoBase + iva(unicoBase),
     mensualBase,
-    mensualIva,
-    mensualTotal: mensualBase + mensualIva,
+    mensualIva: iva(mensualBase),
+    mensualTotal: mensualBase + iva(mensualBase),
+    anualBase,
+    anualIva: iva(anualBase),
+    anualTotal: anualBase + iva(anualBase),
   }
+}
+
+/** Cómo se llama cada bloque de totales y cada línea del resumen. */
+export const ROTULOS_PERIODICIDAD: Record<Periodicidad, { resumen: string; base: string; total: string }> = {
+  unico: { resumen: "Pago único", base: "Pago único, sin IVA", total: "Total pago único" },
+  mensual: { resumen: "Cuota mensual", base: "Cuota mensual, sin IVA", total: "Total al mes" },
+  anual: { resumen: "Cuota anual", base: "Cuota anual, sin IVA", total: "Total al año" },
+}
+
+export type BloqueTotales = { periodicidad: Periodicidad; base: number; iva: number; total: number }
+
+/** Los bloques de totales que hay que pintar (solo las periodicidades con partidas), en orden. */
+export function bloquesDeTotales(partidas: Partida[], ivaPct: number): BloqueTotales[] {
+  const t = totales(partidas, ivaPct)
+  const de: Record<Periodicidad, BloqueTotales> = {
+    unico: { periodicidad: "unico", base: t.unicoBase, iva: t.unicoIva, total: t.unicoTotal },
+    mensual: { periodicidad: "mensual", base: t.mensualBase, iva: t.mensualIva, total: t.mensualTotal },
+    anual: { periodicidad: "anual", base: t.anualBase, iva: t.anualIva, total: t.anualTotal },
+  }
+  return PERIODICIDADES.filter((p) => partidas.some((x) => x.periodicidad === p)).map((p) => de[p])
+}
+
+/** Una línea del resumen de arriba del documento: «Alta 850 €», «Cuota 18,75 € al mes». */
+export type LineaResumen = {
+  periodicidad: Periodicidad
+  /** Lo que se paga, sin IVA. */
+  baseCent: number
+  /**
+   * Lo que valdría lo incluido por separado, sin IVA. Solo se da cuando alguna
+   * partida lo indica y supera a lo que se paga; si no, null.
+   */
+  valorCent: number | null
+}
+
+/**
+ * El resumen «cuánto se paga y cada cuánto», en el orden en que se lee
+ * (alta, cuota al mes, cuota al año). Solo las periodicidades que tienen partidas.
+ */
+export function resumenDeImportes(partidas: Partida[]): LineaResumen[] {
+  return PERIODICIDADES.flatMap((per) => {
+    const de = partidas.filter((p) => p.periodicidad === per)
+    if (de.length === 0) return []
+    const baseCent = de.reduce((a, p) => a + importeDePartida(p), 0)
+    const conValor = de.some((p) => p.valorCent !== undefined)
+    const valor = de.reduce((a, p) => a + p.cantidad * (p.valorCent ?? p.precioCent), 0)
+    return [{ periodicidad: per, baseCent, valorCent: conValor && valor > baseCent ? valor : null }]
+  })
 }
 
 // ── Variables ──────────────────────────────────────────────────────────────
@@ -186,6 +253,7 @@ export const VARIABLES_AUTOMATICAS = [
   "cliente_domicilio",
   "cliente_representante",
   "cliente_cargo",
+  "cliente_dato_actividad",
   "numero",
   "fecha",
   "servicio",
@@ -193,10 +261,20 @@ export const VARIABLES_AUTOMATICAS = [
   "propus_identificacion",
   "propus_domicilio",
   "propus_correo",
+  "propus_representante",
+  "propus_cargo",
 ] as const
 
 export function esVariableAutomatica(nombre: string): boolean {
   return (VARIABLES_AUTOMATICAS as readonly string[]).includes(nombre)
+}
+
+/**
+ * Las cláusulas con código ANX-xx son anexos: no se numeran con las demás y van
+ * al final del documento, detrás de las firmas.
+ */
+export function esAnexo(codigo: string): boolean {
+  return codigo.startsWith("ANX-")
 }
 
 /** De todas las variables que piden los textos, las que tiene que escribir una persona. */

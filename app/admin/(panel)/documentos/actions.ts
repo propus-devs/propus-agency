@@ -5,7 +5,8 @@ import { exigirAdmin } from "@/lib/admin/sesion"
 import { guardarArchivo } from "@/lib/archivos/repo"
 import { obtenerCliente } from "@/lib/clientes/repo"
 import { leerAutor } from "@/lib/clientes/validacion"
-import { vigentes } from "@/lib/clausulas/repo"
+import { ofrecibles } from "@/lib/clausulas/repo"
+import { plantillaSerie } from "@/lib/documentos/catalogo"
 import type { EstadoEditor } from "@/lib/documentos/estado"
 import { leerContenido, montarDocumento } from "@/lib/documentos/montaje"
 import type { RespuestaIA } from "@/lib/ia/estado"
@@ -32,8 +33,10 @@ import {
 import { generarPdf } from "@/lib/documentos/pdf"
 import {
   cambiarEstado,
+  crearDesde,
   crearDocumento,
   guardarPlantilla,
+  type ContenidoPlantilla,
   guardarVersion,
   listarPlantillas,
   obtenerDocumento,
@@ -77,31 +80,50 @@ export async function crearDocumentoAccion(datos: FormData): Promise<void> {
   const volver = `/admin/documentos/nuevo${esUuid(clienteId) ? `?cliente=${clienteId}` : ""}`
   const conError = (e: string) => `${volver}${volver.includes("?") ? "&" : "?"}error=${e}`
 
-  const tipo = leer("tipo")
-  const servicio = leer("servicio")
+  let tipo = leer("tipo")
+  let servicio = leer("servicio")
+  // Una plantilla de serie ya dice de qué tipo y servicio es: manda sobre lo elegido.
+  const serieElegida = leer("plantilla_id").startsWith("serie:")
+    ? plantillaSerie(leer("plantilla_id").slice("serie:".length))
+    : null
+  if (serieElegida) {
+    tipo = serieElegida.tipo
+    servicio = serieElegida.servicio
+  }
   if (!esUuid(clienteId) || !esTipo(tipo) || !esServicio(servicio)) redirect(conError("doc-datos"))
   const autor = leerAutor(leer("hecho_por"))
   if (!autor) redirect(conError("hecho-por"))
   const titulo = leer("titulo").slice(0, 200) || `${NOMBRE_TIPO[tipo]} ${NOMBRE_SERVICIO[servicio]}`
 
-  // Con plantilla, se parte de las cláusulas VIGENTES de sus códigos (no de versiones viejas).
+  // Con plantilla, se parte de la versión que se ofrece hoy de cada código (la validada o, si
+  // aún no hay, su borrador) y de lo que la plantilla rellena de entrada. Una plantilla puede ser
+  // de la base (uuid) o de serie (`serie:<id>`, definidas en lib/documentos/catalogo.ts).
   let clausulas: ClausulaElegida[] = []
+  let inicial: Partial<ContenidoPlantilla> | undefined
   const plantillaId = leer("plantilla_id")
   let resultado
   try {
+    let codigos: string[] = []
     if (esUuid(plantillaId)) {
       const plantilla = (await listarPlantillas()).find((p) => p.id === plantillaId)
       if (plantilla) {
-        const actuales = await vigentes()
-        clausulas = plantilla.codigos.flatMap((codigo) => {
-          const c = actuales.find((x) => x.codigo === codigo)
-          return c ? [{ id: c.id, codigo: c.codigo, version: c.version }] : []
-        })
+        codigos = plantilla.codigos
+        inicial = plantilla.contenido
       }
+    } else if (serieElegida) {
+      codigos = serieElegida.codigos
+      inicial = serieElegida.contenido
+    }
+    if (codigos.length > 0) {
+      const actuales = await ofrecibles()
+      clausulas = codigos.flatMap((codigo) => {
+        const c = actuales.find((x) => x.codigo === codigo)
+        return c ? [{ id: c.id, codigo: c.codigo, version: c.version }] : []
+      })
     }
     const hoy = claveDiaMadrid(new Date())
     resultado = await crearDocumento(
-      { clienteId, tipo, servicio, titulo, clausulas, hoy, anio: Number(hoy.slice(0, 4)) },
+      { clienteId, tipo, servicio, titulo, clausulas, hoy, anio: Number(hoy.slice(0, 4)), inicial },
       autor
     )
   } catch (error) {
@@ -206,6 +228,7 @@ export async function ayudaIaAccion(datos: FormData): Promise<RespuestaIA> {
       })
       textoDelDocumento = [
         ...montado.clausulas.flatMap((c) => [`${c.numero}. ${c.titulo}`, ...c.parrafos]),
+        ...montado.anexos.flatMap((c) => [c.titulo, ...c.parrafos]),
         ...(montado.notas.length > 0 ? ["Notas:", ...montado.notas] : []),
       ].join("\n\n")
     }
@@ -300,6 +323,30 @@ export async function cambiarEstadoAccion(datos: FormData): Promise<void> {
   redirect(resultado.ok ? `${volver}?ok=documento-${nuevo}` : `${volver}?error=${resultado.error}`)
 }
 
+// ── Crear desde otro documento (duplicar, contrato desde presupuesto) ─────
+
+export async function crearDesdeAccion(datos: FormData): Promise<void> {
+  await exigirAdmin()
+  const leer = lector(datos)
+  const id = leer("id")
+  if (!esUuid(id)) redirect("/admin/documentos?error=doc-no-encontrado")
+  const volver = `/admin/documentos/${id}`
+  const tipo = leer("tipo")
+  if (!esTipo(tipo)) redirect(`${volver}?error=doc-datos`)
+  const autor = leerAutor(leer("hecho_por"))
+  if (!autor) redirect(`${volver}?error=hecho-por`)
+
+  let resultado
+  try {
+    const hoy = claveDiaMadrid(new Date())
+    resultado = await crearDesde(id, tipo, { hoy, anio: Number(hoy.slice(0, 4)) }, autor)
+  } catch (error) {
+    console.error("[admin] no se pudo crear el documento a partir de otro:", error)
+    redirect(`${volver}?error=servidor`)
+  }
+  redirect(resultado.ok ? `/admin/documentos/${resultado.id}?ok=documento-creado` : `${volver}?error=${resultado.error}`)
+}
+
 // ── Plantillas ─────────────────────────────────────────────────────────────
 
 /** Guarda las cláusulas (por código y en orden) de este documento como plantilla. */
@@ -317,11 +364,14 @@ export async function guardarPlantillaAccion(datos: FormData): Promise<void> {
     const documento = await obtenerDocumento(id)
     const version = documento ? await obtenerVersion(id, documento.versionActual) : null
     if (!documento || !version) redirect("/admin/documentos?error=doc-no-encontrado")
+    const c = version.contenido
     resultado = await guardarPlantilla({
       nombre,
       tipo: documento.tipo,
       servicio: documento.servicio,
-      codigos: version.contenido.clausulas.map((c) => c.codigo),
+      codigos: c.clausulas.map((x) => x.codigo),
+      // El contenido de un documento no lleva datos del cliente (se insertan al montar).
+      contenido: { variables: c.variables, partidas: c.partidas, notas: c.notas, ivaPct: c.ivaPct },
     })
   } catch (error) {
     if (typeof error === "object" && error !== null && "digest" in error) throw error

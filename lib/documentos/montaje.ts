@@ -20,12 +20,15 @@ import {
   NOMBRE_SERVICIO,
   PERIODICIDADES,
   centimosAEuros,
+  esAnexo,
   eurosACentimos,
+  resumenDeImportes,
   sustituirVariables,
   totales,
   variablesManuales,
   type ClausulaElegida,
   type Contenido,
+  type LineaResumen,
   type Partida,
   type Periodicidad,
   type Servicio,
@@ -51,7 +54,7 @@ export const MAX_VALOR_VARIABLE = 500
 // ── Lectura del formulario del editor ──────────────────────────────────────
 
 /** Nombres de campo del editor (los de las partidas son `p0_concepto`, `p0_cantidad`…). */
-export function nombreCampoPartida(i: number, campo: "concepto" | "cantidad" | "precio" | "periodicidad"): string {
+export function nombreCampoPartida(i: number, campo: CampoPartida): string {
   return `p${i}_${campo}`
 }
 
@@ -106,7 +109,15 @@ export function leerContenido(
     const periodicidad: Periodicidad = (PERIODICIDADES as readonly string[]).includes(per)
       ? (per as Periodicidad)
       : "unico"
-    partidas.push({ concepto, cantidad, precioCent, periodicidad })
+    // «Valor por separado»: opcional; si se escribe, tiene que ser un importe.
+    const valorTexto = leer(nombreCampoPartida(i, "valor"))
+    const valorCent = valorTexto ? eurosACentimos(valorTexto) : undefined
+    if (valorCent === null || (valorCent !== undefined && valorCent > MAX_PRECIO_CENT)) {
+      return { ok: false, error: "doc-partida-valor" }
+    }
+    partidas.push(
+      valorCent ? { concepto, cantidad, precioCent, periodicidad, valorCent } : { concepto, cantidad, precioCent, periodicidad }
+    )
   }
 
   return { ok: true, contenido: { titulo, clausulas, variables, partidas, notas, ivaPct } }
@@ -125,12 +136,24 @@ export function valoresDeContenido(c: Contenido): Record<string, string> {
   })
   for (const [nombre, valor] of Object.entries(c.variables)) valores[`var_${nombre}`] = valor
   c.partidas.forEach((p, i) => {
-    valores[nombreCampoPartida(i, "concepto")] = p.concepto
-    valores[nombreCampoPartida(i, "cantidad")] = String(p.cantidad)
-    valores[nombreCampoPartida(i, "precio")] = centimosAEuros(p.precioCent)
-    valores[nombreCampoPartida(i, "periodicidad")] = p.periodicidad
+    for (const [campo, valor] of Object.entries(valoresDePartida(p))) {
+      valores[nombreCampoPartida(i, campo as CampoPartida)] = valor
+    }
   })
   return valores
+}
+
+export type CampoPartida = "concepto" | "cantidad" | "precio" | "periodicidad" | "valor"
+
+/** Una partida como se escribe en una fila del editor (también lo que rellena el catálogo). */
+export function valoresDePartida(p: Partida): Record<CampoPartida, string> {
+  return {
+    concepto: p.concepto,
+    cantidad: String(p.cantidad),
+    precio: centimosAEuros(p.precioCent),
+    periodicidad: p.periodicidad,
+    valor: p.valorCent ? centimosAEuros(p.valorCent) : "",
+  }
 }
 
 // ── Montaje ────────────────────────────────────────────────────────────────
@@ -145,6 +168,10 @@ export type DatosCliente = {
   pais: string
   representante: string
   cargoRepresentante: string
+  /** Opcionales para que los datos de prueba y los anónimos de la IA no tengan que llevarlos. */
+  tipoPersona?: "sociedad" | "persona_fisica"
+  /** El dato objetivo que respalda su actividad (CIF, registro turístico, colegiación…). */
+  datoActividad?: string
 }
 
 export type DatosPropus = {
@@ -152,10 +179,13 @@ export type DatosPropus = {
   identificacion: string
   domicilio: string
   correo: string
+  /** Quién firma por Propus y con qué cargo (EMPRESA_REPRESENTANTE y EMPRESA_CARGO). */
+  representante?: string
+  cargo?: string
 }
 
 export type BloqueClausula = {
-  /** Número de orden dentro del documento: 1, 2, 3… */
+  /** Número de orden dentro del documento: 1, 2, 3… (los anexos se cuentan aparte). */
   numero: number
   codigo: string
   version: number
@@ -169,13 +199,39 @@ export type DocumentoMontado = {
   fecha: string
   cliente: DatosCliente
   propus: DatosPropus
+  /** Las cláusulas del cuerpo, numeradas. */
   clausulas: BloqueClausula[]
+  /** Los anexos (códigos ANX-xx): van detrás de las firmas. */
+  anexos: BloqueClausula[]
   partidas: Partida[]
   totales: Totales
+  /** «Alta X € · Cuota Y € al mes», con el valor por separado si lo hay. */
+  resumen: LineaResumen[]
   ivaPct: number
   notas: string[]
   /** Variables sin valor, de todas las cláusulas y sin repetir. */
   faltan: string[]
+}
+
+/** Para comparar nombres sin que importen tildes, mayúsculas ni espacios. */
+function normalizarNombre(texto: string): string {
+  return texto
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLowerCase()
+}
+
+/**
+ * «Representado por X (cargo)», o "" si no procede: una persona física que se
+ * representa a sí misma (o que tiene escrito su propio nombre) no lo lleva.
+ */
+export function representacionCliente(c: DatosCliente): string {
+  if (!c.representante.trim()) return ""
+  if (c.tipoPersona === "persona_fisica") return ""
+  if (normalizarNombre(c.representante) === normalizarNombre(c.nombreFiscal)) return ""
+  return `Representado por ${c.representante}${c.cargoRepresentante ? ` (${c.cargoRepresentante})` : ""}`
 }
 
 const MESES = [
@@ -228,6 +284,7 @@ export function montarDocumento(entrada: {
     cliente_domicilio: domicilioEnUnaLinea(cliente),
     cliente_representante: cliente.representante,
     cliente_cargo: cliente.cargoRepresentante,
+    cliente_dato_actividad: cliente.datoActividad ?? "",
     numero: entrada.numero,
     fecha: fechaEnLetras(entrada.fecha),
     servicio: NOMBRE_SERVICIO[entrada.servicio],
@@ -235,17 +292,21 @@ export function montarDocumento(entrada: {
     propus_identificacion: propus.identificacion,
     propus_domicilio: propus.domicilio,
     propus_correo: propus.correo,
+    propus_representante: propus.representante ?? "",
+    propus_cargo: propus.cargo ?? "",
   }
 
   const faltan: string[] = []
   const bloques: BloqueClausula[] = []
+  const anexos: BloqueClausula[] = []
   for (const elegida of contenido.clausulas) {
     const c = entrada.clausulas.find((x) => x.id === elegida.id)
     if (!c) continue
     const { texto, faltan: sinValor } = sustituirVariables(c.texto, valores)
     for (const f of sinValor) if (!faltan.includes(f)) faltan.push(f)
-    bloques.push({
-      numero: bloques.length + 1,
+    const destino = esAnexo(c.codigo) ? anexos : bloques
+    destino.push({
+      numero: destino.length + 1,
       codigo: c.codigo,
       version: c.version,
       titulo: c.titulo,
@@ -260,8 +321,10 @@ export function montarDocumento(entrada: {
     cliente,
     propus,
     clausulas: bloques,
+    anexos,
     partidas: contenido.partidas,
     totales: totales(contenido.partidas, contenido.ivaPct),
+    resumen: resumenDeImportes(contenido.partidas),
     ivaPct: contenido.ivaPct,
     notas: aParrafos(contenido.notas),
     faltan,

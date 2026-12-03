@@ -1,8 +1,11 @@
 import "server-only"
 import { consulta, transaccion, type Consulta } from "@/lib/db"
 import type { Autor } from "@/lib/clientes/validacion"
+import { ofrecibles } from "@/lib/clausulas/repo"
+import { PLANTILLAS_SERIE } from "./catalogo"
 import {
   CONTENIDO_VACIO,
+  NOMBRE_TIPO,
   conservarHasta,
   contenidosIguales,
   formatearNumero,
@@ -45,6 +48,9 @@ export type Documento = {
   aceptadoEn: Date | null
   firmadoEn: Date | null
   conservarHasta: string | null
+  /** El documento del que nace (p. ej. el presupuesto de un contrato), si lo hay. */
+  origenId: string | null
+  origenNumero: string | null
 }
 
 type Fila = {
@@ -65,14 +71,17 @@ type Fila = {
   aceptado_en: Date | null
   firmado_en: Date | null
   conservar_hasta: string | null
+  origen_id: string | null
+  origen_numero: string | null
 }
 
 // Las fechas `date` se piden ya como «AAAA-MM-DD» para que no pasen por la zona horaria.
 const SELECT = `select d.id, d.cliente_id, c.nombre_fiscal as cliente_nombre, d.tipo, d.servicio, d.numero,
   d.titulo, d.estado, d.version_actual, to_char(d.valido_hasta, 'YYYY-MM-DD') as valido_hasta,
   d.creado_por, d.creado_en, d.actualizado_en, d.enviado_en, d.aceptado_en, d.firmado_en,
-  to_char(d.conservar_hasta, 'YYYY-MM-DD') as conservar_hasta
-  from documentos d join clientes c on c.id = d.cliente_id`
+  to_char(d.conservar_hasta, 'YYYY-MM-DD') as conservar_hasta, d.origen_id, o.numero as origen_numero
+  from documentos d join clientes c on c.id = d.cliente_id
+  left join documentos o on o.id = d.origen_id`
 
 function aDocumento(f: Fila): Documento {
   return {
@@ -93,6 +102,8 @@ function aDocumento(f: Fila): Documento {
     aceptadoEn: f.aceptado_en,
     firmadoEn: f.firmado_en,
     conservarHasta: f.conservar_hasta,
+    origenId: f.origen_id,
+    origenNumero: f.origen_numero,
   }
 }
 
@@ -109,10 +120,40 @@ async function anotar(q: Consulta, documentoId: string, evento: string, detalle:
 
 // ── Lectura ────────────────────────────────────────────────────────────────
 
-export async function listarDocumentos(filtro: { clienteId?: string } = {}): Promise<Documento[]> {
-  const filas = filtro.clienteId
-    ? await consulta<Fila>(`${SELECT} where d.cliente_id = $1 order by d.creado_en desc`, [filtro.clienteId])
-    : await consulta<Fila>(`${SELECT} order by d.creado_en desc limit 200`)
+export type FiltroDocumentos = {
+  clienteId?: string
+  /** Busca en el número, el título y el nombre (fiscal o comercial) del cliente, sin tildes ni mayúsculas. */
+  texto?: string
+  estado?: EstadoDocumento
+  tipo?: TipoDocumento
+  servicio?: Servicio
+}
+
+export async function listarDocumentos(filtro: FiltroDocumentos = {}): Promise<Documento[]> {
+  const condiciones: string[] = []
+  const valores: unknown[] = []
+  const anadir = (sql: string, valor: unknown) => {
+    valores.push(valor)
+    condiciones.push(sql.replace("$?", `$${valores.length}`))
+  }
+  if (filtro.clienteId) anadir("d.cliente_id = $?", filtro.clienteId)
+  if (filtro.estado) anadir("d.estado = $?", filtro.estado)
+  if (filtro.tipo) anadir("d.tipo = $?", filtro.tipo)
+  if (filtro.servicio) anadir("d.servicio = $?", filtro.servicio)
+  const texto = (filtro.texto ?? "").trim().slice(0, 100)
+  if (texto) {
+    // translate() quita las tildes sin depender de la extensión unaccent; los comodines del texto se escapan.
+    const patron = `%${texto.toLowerCase().replace(/[\\%_]/g, (c) => `\\${c}`)}%`
+    valores.push(patron)
+    const p = `translate($${valores.length}, 'áéíóúüñ', 'aeiouun')`
+    const sinTildes = (columna: string) => `translate(lower(${columna}), 'áéíóúüñ', 'aeiouun') like ${p}`
+    condiciones.push(
+      `(${["d.numero", "d.titulo", "c.nombre_fiscal", "c.nombre_comercial"].map(sinTildes).join(" or ")})`
+    )
+  }
+  const donde = condiciones.length > 0 ? `where ${condiciones.join(" and ")}` : ""
+  const limite = filtro.clienteId ? "" : "limit 200"
+  const filas = await consulta<Fila>(`${SELECT} ${donde} order by d.creado_en desc ${limite}`, valores)
   return filas.map(aDocumento)
 }
 
@@ -210,6 +251,12 @@ export async function crearDocumento(
     clausulas: ClausulaElegida[]
     hoy: string
     anio: number
+    /** Lo que se rellena de entrada (de una plantilla o del documento de origen). */
+    inicial?: Partial<Pick<Contenido, "variables" | "partidas" | "notas" | "ivaPct">>
+    /** El documento del que nace, si lo hay. */
+    origenId?: string
+    /** Nota de la versión 1 («Versión inicial», «Copia de P-2026-0001»…). */
+    nota?: string
   },
   por: Autor
 ): Promise<Resultado> {
@@ -219,20 +266,98 @@ export async function crearDocumento(
     const sec = await q<{ n: string }>(`select nextval('documentos_secuencia') as n`)
     const numero = formatearNumero(datos.tipo, datos.anio, Number(sec[0].n))
     const filas = await q<{ id: string }>(
-      `insert into documentos (cliente_id, tipo, servicio, numero, titulo, creado_por, conservar_hasta)
-       values ($1, $2, $3, $4, $5, $6, $7) returning id`,
-      [datos.clienteId, datos.tipo, datos.servicio, numero, datos.titulo, por, conservarHasta("borrador", datos.hoy)]
+      `insert into documentos (cliente_id, tipo, servicio, numero, titulo, creado_por, conservar_hasta, origen_id)
+       values ($1, $2, $3, $4, $5, $6, $7, $8) returning id`,
+      [
+        datos.clienteId,
+        datos.tipo,
+        datos.servicio,
+        numero,
+        datos.titulo,
+        por,
+        conservarHasta("borrador", datos.hoy),
+        datos.origenId ?? null,
+      ]
     )
     const id = filas[0].id
-    const contenido: Contenido = { ...CONTENIDO_VACIO, titulo: datos.titulo, clausulas: datos.clausulas }
+    const ini = datos.inicial ?? {}
+    const contenido: Contenido = {
+      titulo: datos.titulo,
+      clausulas: datos.clausulas,
+      variables: ini.variables ?? CONTENIDO_VACIO.variables,
+      partidas: ini.partidas ?? CONTENIDO_VACIO.partidas,
+      notas: ini.notas ?? CONTENIDO_VACIO.notas,
+      ivaPct: ini.ivaPct ?? CONTENIDO_VACIO.ivaPct,
+    }
     await q(
       `insert into documento_versiones (documento_id, numero, contenido, nota_cambio, hecho_por)
-       values ($1, 1, $2::jsonb, 'Versión inicial', $3)`,
-      [id, JSON.stringify(contenido), por]
+       values ($1, 1, $2::jsonb, $3, $4)`,
+      [id, JSON.stringify(contenido), datos.nota ?? "Versión inicial", por]
     )
-    await anotar(q, id, "creado", numero, por)
+    await anotar(q, id, "creado", datos.nota ? `${numero} · ${datos.nota}` : numero, por)
     return { ok: true, id } as const
   })
+}
+
+/**
+ * Un borrador nuevo a partir de otro documento (de su versión actual): mismo
+ * cliente, servicio, cláusulas, importes, datos y notas. Sirve para duplicar y
+ * para sacar el contrato de un presupuesto aceptado. El original no se toca.
+ * Un contrato solo nace de un presupuesto ACEPTADO o de otro contrato.
+ */
+export async function crearDesde(
+  origenId: string,
+  tipo: TipoDocumento,
+  datos: { hoy: string; anio: number },
+  por: Autor
+): Promise<Resultado> {
+  const origen = await obtenerDocumento(origenId)
+  if (!origen) return { ok: false, error: "doc-no-encontrado" }
+  if (origen.tipo === "presupuesto" && tipo !== "presupuesto" && origen.estado !== "aceptado") {
+    return { ok: false, error: "doc-origen" }
+  }
+  if (origen.tipo !== "presupuesto" && tipo === "presupuesto") return { ok: false, error: "doc-origen" }
+  const version = await obtenerVersion(origenId, origen.versionActual)
+  if (!version) return { ok: false, error: "doc-no-encontrado" }
+  const c = version.contenido
+  const mismoTipo = tipo === origen.tipo
+  let clausulas = c.clausulas
+  let variables = c.variables
+  // Un contrato que nace de un presupuesto sin cláusulas parte de las del contrato de serie del
+  // servicio (la validada de cada código o, si aún no la hay, su borrador) y de sus datos por defecto;
+  // lo que ya traía el presupuesto manda sobre esos datos.
+  if (!mismoTipo && clausulas.length === 0) {
+    const serie = PLANTILLAS_SERIE.find((p) => p.tipo === tipo && p.servicio === origen.servicio)
+    if (serie && serie.codigos.length > 0) {
+      const actuales = await ofrecibles()
+      clausulas = serie.codigos.flatMap((codigo) => {
+        const x = actuales.find((a) => a.codigo === codigo)
+        return x ? [{ id: x.id, codigo: x.codigo, version: x.version }] : []
+      })
+      variables = { ...(serie.contenido.variables ?? {}), ...c.variables }
+    }
+  }
+  // «Presupuesto RuralProp» pasa a «Contrato RuralProp»; un título propio se deja como está.
+  const titulo = mismoTipo
+    ? `${c.titulo} (copia)`.slice(0, 200)
+    : c.titulo.startsWith(NOMBRE_TIPO[origen.tipo])
+      ? `${NOMBRE_TIPO[tipo]}${c.titulo.slice(NOMBRE_TIPO[origen.tipo].length)}`.slice(0, 200)
+      : c.titulo
+  return crearDocumento(
+    {
+      clienteId: origen.clienteId,
+      tipo,
+      servicio: origen.servicio,
+      titulo,
+      clausulas,
+      hoy: datos.hoy,
+      anio: datos.anio,
+      inicial: { variables, partidas: c.partidas, notas: c.notas, ivaPct: c.ivaPct },
+      origenId,
+      nota: mismoTipo ? `Copia de ${origen.numero}` : `Desde ${origen.numero}`,
+    },
+    por
+  )
 }
 
 /**
@@ -354,29 +479,40 @@ export async function cambiarEstado(
 
 // ── Plantillas ─────────────────────────────────────────────────────────────
 
+/** Lo que una plantilla rellena de entrada, además de las cláusulas. */
+export type ContenidoPlantilla = Pick<Contenido, "variables" | "partidas" | "notas" | "ivaPct">
+
 export type Plantilla = {
   id: string
   nombre: string
   tipo: TipoDocumento
   servicio: Servicio
   codigos: string[]
+  contenido: Partial<ContenidoPlantilla>
 }
 
 export async function listarPlantillas(): Promise<Plantilla[]> {
   const filas = await consulta<Plantilla>(
-    `select id, nombre, tipo, servicio, codigos from plantillas where activa order by nombre`
+    `select id, nombre, tipo, servicio, codigos, contenido from plantillas where activa order by nombre`
   )
   return filas
 }
 
-/** Guarda las cláusulas (por código y en orden) de un documento como plantilla. */
-export async function guardarPlantilla(
-  datos: { nombre: string; tipo: TipoDocumento; servicio: Servicio; codigos: string[] }
-): Promise<Resultado> {
+/**
+ * Guarda un documento como plantilla: sus cláusulas (por código y en orden) y lo
+ * que se rellena de entrada (importes, datos de las cláusulas, notas e IVA).
+ */
+export async function guardarPlantilla(datos: {
+  nombre: string
+  tipo: TipoDocumento
+  servicio: Servicio
+  codigos: string[]
+  contenido?: ContenidoPlantilla
+}): Promise<Resultado> {
   const filas = await consulta<{ id: string }>(
-    `insert into plantillas (nombre, tipo, servicio, codigos) values ($1, $2, $3, $4)
+    `insert into plantillas (nombre, tipo, servicio, codigos, contenido) values ($1, $2, $3, $4, $5::jsonb)
      on conflict (nombre) do nothing returning id`,
-    [datos.nombre, datos.tipo, datos.servicio, datos.codigos]
+    [datos.nombre, datos.tipo, datos.servicio, datos.codigos, JSON.stringify(datos.contenido ?? {})]
   )
   return filas[0] ? { ok: true, id: filas[0].id } : { ok: false, error: "plantilla-repetida" }
 }

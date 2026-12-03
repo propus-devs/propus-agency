@@ -263,4 +263,14 @@ export const migraciones: Migracion[] = [
       create unique index clausulas_un_borrador_idx on clausulas (codigo) where estado = 'borrador';
     `,
   },
+  {
+    id: "007-plantillas-con-contenido",
+    sql: `
+      -- Una plantilla guarda, además de las cláusulas (por código), lo que se rellena de
+      -- entrada: importes, datos de las cláusulas (variables), notas e IVA. Nunca datos de un
+      -- cliente: el contenido de un documento no lleva datos del cliente (se insertan al montar).
+      alter table plantillas
+        add column contenido jsonb not null default '{}'::jsonb;
+    `,
+  },
 ]

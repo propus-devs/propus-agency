@@ -1,6 +1,6 @@
 import "server-only"
 import { obtenerCliente, type Cliente } from "@/lib/clientes/repo"
-import { obtenerClausulasPorIds, vigentes } from "@/lib/clausulas/repo"
+import { obtenerClausulasPorIds, ofrecibles } from "@/lib/clausulas/repo"
 import {
   montarDocumento,
   problemasParaEmitir,
@@ -81,13 +81,15 @@ export async function evaluarDocumento(
 }
 
 /**
- * Las cláusulas que se pueden elegir en el editor: la versión vigente (validada)
- * de cada código, más las que el documento ya lleva aunque hayan dejado de estar
- * vigentes (para que no desaparezcan de la lista sin que nadie lo decida).
+ * Las cláusulas que se pueden elegir en el editor: por cada código, la validada
+ * vigente o, si aún no hay ninguna validada, su borrador (para montar el documento
+ * mientras los asesores revisan; enviarlo exige que todas estén validadas). Más
+ * las que el documento ya lleva aunque hayan dejado de ofrecerse, para que no
+ * desaparezcan de la lista sin que nadie lo decida.
  */
 export async function clausulasParaEditor(version: VersionDocumento): Promise<ClausulaDisponible[]> {
   const [vigentesAhora, yElegidas] = await Promise.all([
-    vigentes(),
+    ofrecibles(),
     obtenerClausulasPorIds(version.contenido.clausulas.map((c) => c.id)),
   ])
   const porId = new Map<string, ClausulaDisponible>()

@@ -25,15 +25,17 @@ import {
   transicionesDe,
   variablesManuales,
 } from "@/lib/documentos/modelo"
-import { valoresDeContenido } from "@/lib/documentos/montaje"
+import { valoresDeContenido, valoresDePartida } from "@/lib/documentos/montaje"
 import { listarEventos, listarVersiones, obtenerDocumento } from "@/lib/documentos/repo"
 import { clausulasParaEditor, evaluarDocumento } from "@/lib/documentos/servicio"
 import { claveDiaMadrid, formatearFechaCorta, formatearHora } from "@/lib/reservas/huecos"
 import { esUuid } from "@/lib/reservas/validacion"
 import { cn } from "@/lib/utils"
+import { tarifasDe } from "@/lib/documentos/catalogo"
 import {
   ayudaIaAccion,
   cambiarEstadoAccion,
+  crearDesdeAccion,
   guardarDocumentoAccion,
   guardarPlantillaAccion,
 } from "../actions"
@@ -88,6 +90,14 @@ export default async function PaginaDocumento({
   const evaluado = await evaluarDocumento(id, { fecha })
   if (!evaluado) notFound()
   const { version, montado, problemas, cliente } = evaluado
+  // Un mismo aviso (p. ej. «cláusula sin validar») se junta en una línea con todos sus detalles.
+  const avisosAgrupados = [...Map.groupBy(problemas, (p) => p.codigo)].map(([codigo, lista]) => ({
+    codigo,
+    detalle: lista
+      .map((p) => p.detalle)
+      .filter(Boolean)
+      .join(", "),
+  }))
 
   const [versiones, eventos, archivos, disponibles] = await Promise.all([
     listarVersiones(id),
@@ -126,6 +136,14 @@ export default async function PaginaDocumento({
         >
           {documento.clienteNombre}
         </Link>
+        {documento.origenId && documento.origenNumero ? (
+          <Link
+            href={`/admin/documentos/${documento.origenId}`}
+            className="text-sm text-muted-foreground underline underline-offset-4 hover:text-primary"
+          >
+            Nace de {documento.origenNumero}
+          </Link>
+        ) : null}
       </div>
       <Aviso ok={ok} error={error} />
 
@@ -158,7 +176,7 @@ export default async function PaginaDocumento({
               </p>
             ) : (
               <ul className="space-y-1.5 rounded-lg border border-border/60 bg-muted/30 px-4 py-3 text-sm">
-                {problemas.map((p, i) => (
+                {avisosAgrupados.map((p, i) => (
                   <li key={i} className="flex gap-2">
                     <span aria-hidden className="mt-1.5 size-1.5 shrink-0 rounded-full bg-destructive" />
                     <span>
@@ -276,6 +294,11 @@ export default async function PaginaDocumento({
           tipo={documento.tipo}
           inicial={valoresDeContenido(version.contenido)}
           clausulas={clausulasEditor}
+          tarifas={tarifasDe(documento.servicio).map((t) => ({
+            id: t.id,
+            nombre: t.nombre,
+            valores: valoresDePartida(t.partida),
+          }))}
           ia={{ disponible: Boolean((process.env.ANTHROPIC_API_KEY ?? "").trim()), accion: ayudaIaAccion }}
         />
       ) : null}
@@ -297,8 +320,40 @@ export default async function PaginaDocumento({
         <SubirArchivo clienteId={cliente.id} documentoId={documento.id} id="subir-doc" />
       </section>
 
+      {/* Crear otro documento a partir de este */}
+      <section aria-labelledby="titulo-desde" className="space-y-3">
+        <h2 id="titulo-desde" className="font-heading text-lg font-medium">
+          Crear otro a partir de este
+        </h2>
+        <div className="vidrio space-y-4 rounded-xl border p-4">
+          {documento.tipo === "presupuesto" && documento.estado === "aceptado" ? (
+            <form action={crearDesdeAccion} className="flex flex-wrap items-end gap-4">
+              <input type="hidden" name="id" value={documento.id} />
+              <input type="hidden" name="tipo" value="contrato" />
+              <CampoAutor id="autor-contrato" />
+              <BotonEnviar pendiente="Creando…">Crear el contrato desde este presupuesto</BotonEnviar>
+            </form>
+          ) : null}
+          <form action={crearDesdeAccion} className="flex flex-wrap items-end gap-4">
+            <input type="hidden" name="id" value={documento.id} />
+            <input type="hidden" name="tipo" value={documento.tipo} />
+            <CampoAutor id="autor-duplicar" />
+            <BotonEnviar variant="outline" pendiente="Duplicando…">
+              Duplicar como borrador nuevo
+            </BotonEnviar>
+          </form>
+          <p className={claseAyuda}>
+            El nuevo documento es un borrador con número propio, para el mismo cliente y servicio, con las mismas
+            cláusulas, importes, datos y notas de la versión actual. Este no cambia.
+            {documento.tipo === "presupuesto" && documento.estado !== "aceptado"
+              ? " El contrato se crea desde aquí cuando el presupuesto esté aceptado."
+              : ""}
+          </p>
+        </div>
+      </section>
+
       {/* Plantilla */}
-      {version.contenido.clausulas.length > 0 ? (
+      {version.contenido.clausulas.length > 0 || version.contenido.partidas.length > 0 ? (
         <section aria-labelledby="titulo-plantilla" className="space-y-3">
           <h2 id="titulo-plantilla" className="font-heading text-lg font-medium">
             Guardar como plantilla
@@ -315,8 +370,8 @@ export default async function PaginaDocumento({
               Guardar plantilla
             </BotonEnviar>
             <p className={`${claseAyuda} w-full`}>
-              Guarda la lista de cláusulas (por código y en este orden) para el tipo y servicio de este documento. Los
-              importes y los datos no se guardan.
+              Guarda las cláusulas (por código y en este orden), los importes, los datos de las cláusulas, las notas y el
+              IVA, para el tipo y servicio de este documento. Los datos del cliente no se guardan.
             </p>
           </form>
         </section>

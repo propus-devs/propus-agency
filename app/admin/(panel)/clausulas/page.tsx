@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { Plus } from "lucide-react"
+import { Plus, Upload } from "lucide-react"
 import Aviso from "@/components/admin/Aviso"
 import EtiquetaEstado from "@/components/admin/EtiquetaEstado"
 import Pagina from "@/components/admin/Pagina"
@@ -39,11 +39,15 @@ export default async function PaginaClausulas({
     <Pagina
       actual="clausulas"
       titulo="Cláusulas"
-      descripcion="La biblioteca de textos fijos de los contratos. Sólo se usan los validados por el asesor."
+      descripcion="La biblioteca de textos fijos de los contratos. Los borradores sirven para montar documentos; para enviarlos, todas sus cláusulas tienen que estar validadas por el asesor."
     >
       <Aviso ok={ok} error={error} />
 
-      <div className="flex justify-end">
+      <div className="flex flex-wrap justify-end gap-2">
+        <Link href="/admin/clausulas/importar" className={cn(buttonVariants({ size: "sm", variant: "outline" }))}>
+          <Upload aria-hidden />
+          Importar paquete
+        </Link>
         <Link href="/admin/clausulas/nueva" className={cn(buttonVariants({ size: "sm" }))}>
           <Plus aria-hidden />
           Nueva cláusula

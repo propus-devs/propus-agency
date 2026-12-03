@@ -15,6 +15,7 @@ import {
   SERVICIOS,
   TIPOS_DOCUMENTO,
 } from "@/lib/documentos/modelo"
+import { PLANTILLAS_SERIE } from "@/lib/documentos/catalogo"
 import { listarPlantillas } from "@/lib/documentos/repo"
 import { esUuid } from "@/lib/reservas/validacion"
 import { crearDocumentoAccion } from "../actions"
@@ -42,7 +43,7 @@ export default async function PaginaNuevoDocumento({
     <Pagina
       actual="documentos"
       titulo="Nuevo documento"
-      descripcion="Se crea como borrador. Después eliges las cláusulas, los importes y los datos."
+      descripcion="Se crea como borrador. Después ajustas las cláusulas, los importes y los datos."
     >
       <Link
         href="/admin/documentos"
@@ -117,15 +118,27 @@ export default async function PaginaNuevoDocumento({
             </label>
             <select id="plantilla_id" name="plantilla_id" defaultValue="" className={claseSelect}>
               <option value="">Sin plantilla: empiezo en blanco</option>
-              {plantillas.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.nombre} · {NOMBRE_TIPO[p.tipo]} · {NOMBRE_SERVICIO[p.servicio]}
-                </option>
-              ))}
+              <optgroup label="De serie">
+                {PLANTILLAS_SERIE.map((p) => (
+                  <option key={p.id} value={`serie:${p.id}`}>
+                    {p.nombre}
+                  </option>
+                ))}
+              </optgroup>
+              {plantillas.length > 0 ? (
+                <optgroup label="Guardadas">
+                  {plantillas.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.nombre} · {NOMBRE_TIPO[p.tipo]} · {NOMBRE_SERVICIO[p.servicio]}
+                    </option>
+                  ))}
+                </optgroup>
+              ) : null}
             </select>
             <p className={claseAyuda}>
-              Una plantilla es una lista de códigos de cláusula. Se usa la versión vigente (validada) de cada uno.
-              Las plantillas se guardan desde un documento que ya tenga las cláusulas bien puestas.
+              Una plantilla pone las cláusulas en su orden (la versión validada de cada una o, si aún no la hay, su
+              borrador) y rellena de entrada importes y datos, todo editable. Las «de serie» ya dicen su tipo y
+              servicio (mandan sobre lo elegido arriba); las tuyas se guardan desde cualquier documento.
             </p>
           </div>
 

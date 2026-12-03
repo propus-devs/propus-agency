@@ -73,6 +73,10 @@ const ERROR: Record<string, string> = {
   "clausula-no-editable":
     "Esa versión ya está validada o retirada y no se puede editar. Crea una versión nueva desde ella.",
   "clausula-sin-texto": "No se puede validar una cláusula sin texto.",
+  "importar-vacio": "Pega el texto del paquete de cláusulas.",
+  "importar-largo": "El texto pegado es demasiado largo. Impórtalo en dos veces.",
+  "importar-nada":
+    "No se ha encontrado ninguna cláusula que se pueda importar. Cada una va con un título «### CÓDIGO · Título» y su texto entre ```.",
   "doc-no-encontrado": "No se ha encontrado el documento.",
   "doc-titulo": "Falta el título del documento.",
   "doc-largo": "Algún texto del documento es demasiado largo.",
@@ -80,6 +84,8 @@ const ERROR: Record<string, string> = {
   "doc-partida-concepto": "Hay una partida con importe pero sin concepto.",
   "doc-partida-precio": "El precio de una partida no es válido. Escríbelo como 950 o 950,50.",
   "doc-partida-cantidad": "La cantidad de una partida tiene que ser un número entero de 1 en adelante.",
+  "doc-partida-valor": "El «valor por separado» de una partida no es válido. Escríbelo como 95 o 95,50, o déjalo vacío.",
+  "doc-origen": "Desde este documento no se puede crear ese otro (un contrato sale de un presupuesto aceptado).",
   "doc-no-editable": "Este documento ya no es un borrador: no se puede editar.",
   "doc-version-cambiada":
     "Otra persona ha guardado una versión mientras tú editabas. No se ha guardado nada tuyo: recarga la página para ver su versión y vuelve a aplicar tus cambios.",

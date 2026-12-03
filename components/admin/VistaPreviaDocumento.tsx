@@ -1,5 +1,18 @@
-import { NOMBRE_PERIODICIDAD, formatearEuros, importeDePartida } from "@/lib/documentos/modelo"
-import { fechaEnLetras, type DocumentoMontado } from "@/lib/documentos/montaje"
+import {
+  NOMBRE_PERIODICIDAD,
+  ROTULOS_PERIODICIDAD,
+  SUFIJO_PERIODICIDAD,
+  bloquesDeTotales,
+  formatearEuros,
+  importeDePartida,
+} from "@/lib/documentos/modelo"
+import {
+  domicilioEnUnaLinea,
+  fechaEnLetras,
+  representacionCliente,
+  type BloqueClausula,
+  type DocumentoMontado,
+} from "@/lib/documentos/montaje"
 
 /** Párrafo con las variables sin rellenar resaltadas, para que se vean de un vistazo. */
 function Texto({ texto }: { texto: string }) {
@@ -19,14 +32,32 @@ function Texto({ texto }: { texto: string }) {
   )
 }
 
+function Clausula({ c, numerada }: { c: BloqueClausula; numerada: boolean }) {
+  return (
+    <section className="space-y-2">
+      <h4 className="font-heading font-medium">
+        {numerada ? `${c.numero}. ` : ""}
+        {c.titulo}{" "}
+        <span className="font-mono text-xs font-normal text-muted-foreground">
+          {c.codigo} v{c.version}
+        </span>
+      </h4>
+      {c.parrafos.map((p, i) => (
+        <p key={i} className="whitespace-pre-line leading-relaxed">
+          <Texto texto={p} />
+        </p>
+      ))}
+    </section>
+  )
+}
+
 /**
  * Vista previa del documento montado (la versión guardada): el mismo contenido
  * que irá al PDF, con las variables sin rellenar marcadas en rojo.
  */
 export default function VistaPreviaDocumento({ montado }: { montado: DocumentoMontado }) {
-  const t = montado.totales
-  const hayUnico = montado.partidas.some((p) => p.periodicidad === "unico")
-  const hayMensual = montado.partidas.some((p) => p.periodicidad === "mensual")
+  const bloques = bloquesDeTotales(montado.partidas, montado.ivaPct)
+  const representacion = representacionCliente(montado.cliente)
 
   return (
     <article className="vidrio space-y-6 rounded-xl border p-5 text-sm sm:p-8">
@@ -56,14 +87,34 @@ export default function VistaPreviaDocumento({ montado }: { montado: DocumentoMo
           <p className="text-[0.7rem] font-semibold tracking-wide text-muted-foreground">CLIENTE</p>
           <p className="font-medium">{montado.cliente.nombreFiscal}</p>
           <p>NIF {montado.cliente.nif}</p>
-          {montado.cliente.representante ? (
-            <p>
-              Representado por {montado.cliente.representante}
-              {montado.cliente.cargoRepresentante ? ` (${montado.cliente.cargoRepresentante})` : ""}
-            </p>
-          ) : null}
+          <p>{domicilioEnUnaLinea(montado.cliente)}</p>
+          {representacion ? <p>{representacion}</p> : null}
         </div>
       </div>
+
+      {montado.resumen.length > 0 ? (
+        <div className="flex flex-wrap gap-x-8 gap-y-2 rounded-lg border border-border/60 bg-muted/30 px-4 py-3">
+          {montado.resumen.map((r) => (
+            <div key={r.periodicidad}>
+              <p className="text-[0.7rem] font-semibold tracking-wide text-muted-foreground uppercase">
+                {ROTULOS_PERIODICIDAD[r.periodicidad].resumen}
+              </p>
+              <p className="text-base font-semibold tabular-nums">
+                {formatearEuros(r.baseCent)}
+                <span className="text-xs font-normal text-muted-foreground">
+                  {SUFIJO_PERIODICIDAD[r.periodicidad]}
+                  {montado.ivaPct > 0 ? " + IVA" : ""}
+                </span>
+              </p>
+              {r.valorCent ? (
+                <p className="text-xs text-muted-foreground">
+                  Valor por separado: <span className="line-through">{formatearEuros(r.valorCent)}</span>
+                </p>
+              ) : null}
+            </div>
+          ))}
+        </div>
+      ) : null}
 
       {montado.partidas.length > 0 ? (
         <section className="space-y-2">
@@ -82,7 +133,14 @@ export default function VistaPreviaDocumento({ montado }: { montado: DocumentoMo
               <tbody>
                 {montado.partidas.map((p, i) => (
                   <tr key={i} className="border-t border-border/50">
-                    <td className="py-1.5">{p.concepto}</td>
+                    <td className="py-1.5">
+                      {p.concepto}
+                      {p.valorCent ? (
+                        <span className="block text-xs text-muted-foreground">
+                          Valor por separado: {formatearEuros(p.valorCent)}
+                        </span>
+                      ) : null}
+                    </td>
                     <td className="py-1.5 text-right tabular-nums">{p.cantidad}</td>
                     <td className="py-1.5 text-right tabular-nums">{formatearEuros(p.precioCent)}</td>
                     <td className="py-1.5 text-right tabular-nums">{formatearEuros(importeDePartida(p))}</td>
@@ -93,60 +151,30 @@ export default function VistaPreviaDocumento({ montado }: { montado: DocumentoMo
             </table>
           </div>
           <dl className="ml-auto max-w-xs space-y-0.5 text-right tabular-nums">
-            {hayUnico ? (
-              <>
+            {bloques.map((b, i) => (
+              <div key={b.periodicidad} className={i > 0 ? "pt-2" : undefined}>
                 <div className="flex justify-between gap-6 text-muted-foreground">
-                  <dt>Pago único, sin IVA</dt>
-                  <dd>{formatearEuros(t.unicoBase)}</dd>
+                  <dt>{ROTULOS_PERIODICIDAD[b.periodicidad].base}</dt>
+                  <dd>{formatearEuros(b.base)}</dd>
                 </div>
                 {montado.ivaPct > 0 ? (
                   <div className="flex justify-between gap-6 text-muted-foreground">
                     <dt>IVA {montado.ivaPct} %</dt>
-                    <dd>{formatearEuros(t.unicoIva)}</dd>
+                    <dd>{formatearEuros(b.iva)}</dd>
                   </div>
                 ) : null}
                 <div className="flex justify-between gap-6 font-semibold">
-                  <dt>Total pago único</dt>
-                  <dd>{formatearEuros(t.unicoTotal)}</dd>
+                  <dt>{ROTULOS_PERIODICIDAD[b.periodicidad].total}</dt>
+                  <dd>{formatearEuros(b.total)}</dd>
                 </div>
-              </>
-            ) : null}
-            {hayMensual ? (
-              <>
-                <div className="flex justify-between gap-6 pt-2 text-muted-foreground">
-                  <dt>Cuota mensual, sin IVA</dt>
-                  <dd>{formatearEuros(t.mensualBase)}</dd>
-                </div>
-                {montado.ivaPct > 0 ? (
-                  <div className="flex justify-between gap-6 text-muted-foreground">
-                    <dt>IVA {montado.ivaPct} %</dt>
-                    <dd>{formatearEuros(t.mensualIva)}</dd>
-                  </div>
-                ) : null}
-                <div className="flex justify-between gap-6 font-semibold">
-                  <dt>Total al mes</dt>
-                  <dd>{formatearEuros(t.mensualTotal)}</dd>
-                </div>
-              </>
-            ) : null}
+              </div>
+            ))}
           </dl>
         </section>
       ) : null}
 
       {montado.clausulas.map((c) => (
-        <section key={c.codigo} className="space-y-2">
-          <h4 className="font-heading font-medium">
-            {c.numero}. {c.titulo}{" "}
-            <span className="font-mono text-xs font-normal text-muted-foreground">
-              {c.codigo} v{c.version}
-            </span>
-          </h4>
-          {c.parrafos.map((p, i) => (
-            <p key={i} className="whitespace-pre-line leading-relaxed">
-              <Texto texto={p} />
-            </p>
-          ))}
-        </section>
+        <Clausula key={c.codigo} c={c} numerada />
       ))}
 
       {montado.notas.length > 0 ? (
@@ -158,6 +186,17 @@ export default function VistaPreviaDocumento({ montado }: { montado: DocumentoMo
             </p>
           ))}
         </section>
+      ) : null}
+
+      {montado.anexos.length > 0 ? (
+        <div className="space-y-6 border-t border-border/60 pt-6">
+          <p className="text-[0.7rem] font-semibold tracking-wide text-muted-foreground">
+            ANEXOS (en el PDF van detrás de las firmas)
+          </p>
+          {montado.anexos.map((c) => (
+            <Clausula key={c.codigo} c={c} numerada={false} />
+          ))}
+        </div>
       ) : null}
     </article>
   )

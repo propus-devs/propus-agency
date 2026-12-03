@@ -185,10 +185,23 @@ en la base; los de quien emite, en `EMPRESA_*` (`.env.example`).
   versión nueva (con `version_base` para no pisar a la otra persona), autores solo Xexu o Jesús.
 - **Cláusulas**: una versión validada no se edita (se crea otra); la vigente de un código es la validada más reciente;
   un documento guarda la versión concreta (`id`). Variables `{{nombre}}`: las automáticas (cliente, fecha, número,
-  `propus_*`) las rellena el servidor al montar (`lib/documentos/montaje.ts`) y mandan sobre las manuales.
+  `cliente_dato_actividad`, `propus_*` incluidos `propus_representante` y `propus_cargo`) las rellena el servidor al
+  montar (`lib/documentos/montaje.ts`) y mandan sobre las manuales. El editor ofrece, por código, la validada o, si aún
+  no la hay, su **borrador** (`ofrecibles`): así se monta un contrato completo mientras los asesores revisan; enviarlo
+  sigue exigiendo todas validadas (lo impide `cambiarEstado` en la base). Los códigos `ANX-xx` son **anexos**: no se
+  numeran y van detrás de las firmas. `/admin/clausulas/importar` mete un paquete en markdown («### CÓDIGO · Título» +
+  texto entre ```) siempre como borrador (`lib/clausulas/importar.ts`); lo validado no se toca.
+- **Catálogo y plantillas** (`lib/documentos/catalogo.ts`): tarifas por servicio para rellenar importes (las de
+  AutoClinic salen de `lib/autoclinic-pricing.ts`; lo que aún no existe no se ofrece) y plantillas «de serie» (orden de
+  montaje y datos por defecto; sin textos de cláusulas). Las plantillas guardadas llevan también importes, datos, notas
+  e IVA (migración 007). Una partida puede llevar «valor por separado» (`valorCent`, informativo) y periodicidad
+  única, mensual o anual. Un contrato nace de un presupuesto ACEPTADO con «crear desde» (`crearDesde`, `origen_id`); si el
+  presupuesto no llevaba cláusulas, toma las del contrato de serie de su servicio y sus datos por defecto.
 - **PDF** (`lib/documentos/pdf.ts`, `pdf-lib`): fuentes estándar y salida determinista (mismos bytes para el mismo
   documento). El PDF oficial se genera y se archiva al pasar a `enviado`; un borrador o una versión anterior se
-  generan al vuelo, con marca de agua.
+  generan al vuelo, con marca de agua. Estilo claro: logo incrustado (`logo-pdf.ts`, base64 de 6 KB), franja menta →
+  cielo, cajas con tinte suave y resumen «pago único / cuota» arriba; el color nunca lleva información (se imprime en
+  blanco y negro). Quien firma por Propus sale de `EMPRESA_REPRESENTANTE` y `EMPRESA_CARGO`.
 - **Conservación**: `conservar_hasta` solo se calcula (6 años lo aceptado o firmado, 12 meses lo que no cuajó, 30 días
   los borradores). El generador no borra nada solo hasta que los asesores confirmen los plazos.
 - **IA con datos mínimos** (`lib/ia/`, opcional con `ANTHROPIC_API_KEY`): propone notas y revisa incoherencias.
@@ -197,7 +210,9 @@ en la base; los de quien emite, en `EMPRESA_*` (`.env.example`).
   domicilio y contacto conocidos y rechazar lo que parezca un dato personal. No se registra lo que se manda ni lo que
   vuelve. No inventa cláusulas. Quien toque `lib/ia/minimo.ts` debe mantener sus pruebas.
 - **Pruebas**: lógica pura con `node --test` (`lib/{clientes,clausulas,documentos,archivos,ia}/*.test.mjs`) y los
-  repositorios contra el esquema real en PGlite en memoria (`*/repo.test.mjs`, ayudas en `lib/db/pruebas/`).
+  repositorios contra el esquema real en PGlite en memoria (`*/repo.test.mjs`, `importar-repo.test.mjs`,
+  `desde.test.mjs`; ayudas en `lib/db/pruebas/`). `MUESTRA_PDF=/carpeta node --test lib/documentos/pdf.test.mjs`
+  deja PDF de muestra para mirarlos a ojo.
   La migración nueva va al final de `lib/db/migraciones.ts`; las ya publicadas no se editan.
 
 ---

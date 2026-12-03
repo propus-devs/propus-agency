@@ -14,6 +14,10 @@ export function datosPropus(): DatosPropus & { completo: boolean } {
     identificacion: limpio(process.env.EMPRESA_IDENTIFICACION),
     domicilio: limpio(process.env.EMPRESA_DOMICILIO),
     correo: limpio(process.env.EMPRESA_CORREO),
+    // Quién firma por la empresa y con qué cargo: salen en el bloque de firmas y en las
+    // variables {{propus_representante}} y {{propus_cargo}}. Opcionales para el borrador.
+    representante: limpio(process.env.EMPRESA_REPRESENTANTE),
+    cargo: limpio(process.env.EMPRESA_CARGO),
   }
   // Sin nombre, identificación y domicilio un contrato no se puede emitir; el correo es opcional.
   return { ...datos, completo: Boolean(datos.nombre && datos.identificacion && datos.domicilio) }

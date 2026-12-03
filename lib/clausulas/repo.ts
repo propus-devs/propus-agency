@@ -110,6 +110,84 @@ export async function vigentes(): Promise<Clausula[]> {
   return filas.map(aClausula)
 }
 
+/**
+ * Lo que se ofrece en el editor de un borrador: por cada código, la validada más
+ * reciente y, si no hay ninguna validada, su borrador. Así se puede montar un
+ * contrato completo mientras los asesores revisan los textos; el documento no
+ * se puede enviar hasta que todas sus cláusulas estén validadas (eso lo impide
+ * `cambiarEstado` en la base, no esta lista).
+ */
+export async function ofrecibles(): Promise<Clausula[]> {
+  const filas = await consulta<Fila>(
+    `select distinct on (codigo) ${COLUMNAS} from clausulas
+      where estado in ('validada', 'borrador')
+      order by codigo, (estado = 'validada') desc, version desc`
+  )
+  return filas.map(aClausula)
+}
+
+export type ResumenImportacion = {
+  creadas: string[]
+  actualizadas: string[]
+  nuevasVersiones: string[]
+  sinCambios: string[]
+}
+
+/**
+ * Importa textos en bloque (p. ej. un paquete de cláusulas para los asesores),
+ * SIEMPRE como borrador. Por cada código:
+ *  - si no existe, crea la versión 1;
+ *  - si tiene borrador, le cambia título y texto (si cambian);
+ *  - si solo tiene versiones validadas o retiradas y el texto es distinto del de
+ *    la más reciente, crea una versión nueva en borrador (la validada no se toca);
+ *  - si el texto es el mismo, no hace nada.
+ * Todo en una transacción: o entra el paquete entero o nada.
+ */
+export async function importarBorradores(lista: DatosClausula[], por: Autor): Promise<ResumenImportacion> {
+  return transaccion(async (q) => {
+    const resumen: ResumenImportacion = { creadas: [], actualizadas: [], nuevasVersiones: [], sinCambios: [] }
+    for (const c of lista) {
+      await q(`select pg_advisory_xact_lock(hashtext($1))`, [`clausula:${c.codigo}`])
+      const existentes = await q<Fila>(
+        `select ${COLUMNAS} from clausulas where codigo = $1 order by version desc`,
+        [c.codigo]
+      )
+      if (existentes.length === 0) {
+        const filas = await q<{ id: string }>(
+          `insert into clausulas (codigo, titulo, texto) values ($1, $2, $3) returning id`,
+          [c.codigo, c.titulo, c.texto]
+        )
+        await anotar(q, filas[0].id, "creada", "versión 1 (importada)", por)
+        resumen.creadas.push(c.codigo)
+        continue
+      }
+      const borrador = existentes.find((e) => e.estado === "borrador")
+      if (borrador) {
+        if (borrador.titulo === c.titulo && borrador.texto === c.texto) {
+          resumen.sinCambios.push(c.codigo)
+          continue
+        }
+        await q(`update clausulas set titulo = $2, texto = $3 where id = $1`, [borrador.id, c.titulo, c.texto])
+        await anotar(q, borrador.id, "editada", "importada", por)
+        resumen.actualizadas.push(c.codigo)
+        continue
+      }
+      const ultima = existentes[0]
+      if (ultima.titulo === c.titulo && ultima.texto === c.texto) {
+        resumen.sinCambios.push(c.codigo)
+        continue
+      }
+      const nueva = await q<{ id: string; version: number }>(
+        `insert into clausulas (codigo, version, titulo, texto) values ($1, $2, $3, $4) returning id, version`,
+        [c.codigo, ultima.version + 1, c.titulo, c.texto]
+      )
+      await anotar(q, nueva[0].id, "creada", `versión ${nueva[0].version} (importada)`, por)
+      resumen.nuevasVersiones.push(c.codigo)
+    }
+    return resumen
+  })
+}
+
 /** Crea la versión 1 de un código nuevo, en borrador. */
 export async function crearClausula(datos: DatosClausula, por: Autor): Promise<Resultado> {
   return transaccion(async (q) => {

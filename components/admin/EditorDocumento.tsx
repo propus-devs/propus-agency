@@ -1,6 +1,7 @@
 "use client"
 
-import { useActionState, useState, useTransition } from "react"
+import { useActionState, useRef, useState, useTransition } from "react"
+import { flushSync } from "react-dom"
 import { Plus } from "lucide-react"
 import Aviso from "@/components/admin/Aviso"
 import BotonEnviar from "@/components/admin/BotonEnviar"
@@ -13,9 +14,20 @@ import { ESTADO_INICIAL, type EstadoEditor } from "@/lib/documentos/estado"
 import type { RespuestaIA } from "@/lib/ia/estado"
 import { MAX_INDICACIONES, type TareaIA } from "@/lib/ia/minimo"
 import { MAX_PARTIDAS, NOMBRE_PERIODICIDAD, PERIODICIDADES } from "@/lib/documentos/modelo"
-import { MAX_NOTAS, MAX_TITULO_DOC, MAX_VALOR_VARIABLE, nombreCampoPartida } from "@/lib/documentos/montaje"
+import {
+  MAX_NOTAS,
+  MAX_TITULO_DOC,
+  MAX_VALOR_VARIABLE,
+  nombreCampoPartida,
+  type CampoPartida,
+} from "@/lib/documentos/montaje"
 
 type Accion = (anterior: EstadoEditor, datos: FormData) => Promise<EstadoEditor>
+
+/** Una tarifa del catálogo, ya escrita como se rellena una fila de importes. */
+export type TarifaEditor = { id: string; nombre: string; valores: Record<CampoPartida, string> }
+
+const CAMPOS_FILA: CampoPartida[] = ["concepto", "cantidad", "precio", "periodicidad", "valor"]
 
 export type ClausulaEditor = {
   id: string
@@ -40,12 +52,15 @@ function Cuerpo({
   clausulas,
   tipo,
   ia,
+  tarifas,
 }: {
   v: Valores
   clausulas: ClausulaEditor[]
   tipo: string
   ia: AyudaIa
+  tarifas: TarifaEditor[]
 }) {
+  const importesRef = useRef<HTMLElement>(null)
   const [respuesta, setRespuesta] = useState<RespuestaIA | null>(null)
   const [pendiente, iniciar] = useTransition()
   const [usada, setUsada] = useState(false)
@@ -83,6 +98,34 @@ function Cuerpo({
     return n
   })()
   const [filas, setFilas] = useState(filasIniciales)
+
+  // Los campos de importes no están controlados por React (se leen al guardar), así que el
+  // catálogo escribe directamente en ellos: en la primera fila vacía o en una nueva.
+  function campo(i: number, c: CampoPartida): HTMLInputElement | HTMLSelectElement | null {
+    const el = importesRef.current?.querySelector(`[name="${nombreCampoPartida(i, c)}"]`)
+    return el instanceof HTMLInputElement || el instanceof HTMLSelectElement ? el : null
+  }
+
+  function anadirTarifa(id: string) {
+    const tarifa = tarifas.find((t) => t.id === id)
+    if (!tarifa) return
+    let fila = -1
+    for (let i = 0; i < filas; i++) {
+      if (!campo(i, "concepto")?.value.trim() && !campo(i, "precio")?.value.trim()) {
+        fila = i
+        break
+      }
+    }
+    if (fila === -1) {
+      if (filas >= MAX_PARTIDAS) return
+      fila = filas
+      flushSync(() => setFilas(filas + 1))
+    }
+    for (const c of CAMPOS_FILA) {
+      const el = campo(fila, c)
+      if (el) el.value = tarifa.valores[c]
+    }
+  }
 
   function alternar(id: string, marcada: boolean) {
     setElegidas((e) => ({ ...e, [id]: marcada }))
@@ -127,18 +170,36 @@ function Cuerpo({
         </p>
       </section>
 
-      <section className="space-y-3" aria-labelledby="ed-partidas">
-        <h2 id="ed-partidas" className="font-heading text-lg font-medium">
-          Importes {tipo === "presupuesto" ? "(obligatorios en un presupuesto)" : "(si los lleva)"}
-        </h2>
-        <div className="hidden grid-cols-[minmax(0,1fr)_5rem_7.5rem_9rem] gap-3 text-xs text-muted-foreground sm:grid">
+      <section ref={importesRef} className="space-y-3" aria-labelledby="ed-partidas">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <h2 id="ed-partidas" className="font-heading text-lg font-medium">
+            Importes {tipo === "presupuesto" ? "(obligatorios en un presupuesto)" : "(si los lleva)"}
+          </h2>
+          {tarifas.length > 0 ? (
+            <select
+              value=""
+              onChange={(e) => anadirTarifa(e.target.value)}
+              aria-label="Añadir una tarifa del catálogo"
+              className={`${claseSelect} w-full sm:w-80`}
+            >
+              <option value="">Añadir del catálogo…</option>
+              {tarifas.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.nombre}
+                </option>
+              ))}
+            </select>
+          ) : null}
+        </div>
+        <div className="hidden grid-cols-[minmax(0,1fr)_4rem_7rem_7.5rem_7rem] gap-3 text-xs text-muted-foreground sm:grid">
           <span>Concepto</span>
           <span>Cant.</span>
           <span>Precio (€, sin IVA)</span>
           <span>Periodicidad</span>
+          <span>Valor por separado</span>
         </div>
         {Array.from({ length: filas }, (_, i) => (
-          <div key={i} className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_5rem_7.5rem_9rem]">
+          <div key={i} className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_4rem_7rem_7.5rem_7rem]">
             <Input
               name={nombreCampoPartida(i, "concepto")}
               defaultValue={v[nombreCampoPartida(i, "concepto")] ?? ""}
@@ -171,6 +232,13 @@ function Cuerpo({
                 </option>
               ))}
             </select>
+            <Input
+              name={nombreCampoPartida(i, "valor")}
+              defaultValue={v[nombreCampoPartida(i, "valor")] ?? ""}
+              aria-label={`Valor por separado de la partida ${i + 1} (opcional)`}
+              inputMode="decimal"
+              placeholder="Opcional"
+            />
           </div>
         ))}
         {filas < MAX_PARTIDAS ? (
@@ -179,7 +247,11 @@ function Cuerpo({
             Añadir partida
           </Button>
         ) : null}
-        <p className={claseAyuda}>Una fila vacía se ignora. Los importes se escriben como 950 o 950,50.</p>
+        <p className={claseAyuda}>
+          Una fila vacía se ignora. Los importes se escriben como 950 o 950,50. «Valor por separado» es opcional: lo
+          que costaría lo incluido si se contratara suelto (el PDF enseña «valor X € → pagas Y €»). Lo del catálogo se
+          puede cambiar después de añadirlo.
+        </p>
       </section>
 
       <section className="space-y-3" aria-labelledby="ed-clausulas">
@@ -187,12 +259,13 @@ function Cuerpo({
           Cláusulas
         </h2>
         <p className={claseAyuda}>
-          Sólo salen las validadas por el asesor (y las que el documento ya llevaba). El número es el orden en el
-          documento.
+          De cada código sale la versión validada o, si aún no la hay, su borrador (marcado en rojo): con borradores el
+          documento se monta y se ve en PDF, pero no se puede enviar hasta que el asesor los valide. El número es el
+          orden en el documento; los anexos (ANX-) van siempre al final, detrás de las firmas.
         </p>
         {clausulas.length === 0 ? (
           <p className="rounded-lg border border-border/60 bg-muted/30 px-3 py-2 text-sm text-muted-foreground">
-            Todavía no hay ninguna cláusula validada. Crea y valida alguna en la sección Cláusulas.
+            La biblioteca está vacía. Crea cláusulas o importa un paquete en la sección Cláusulas.
           </p>
         ) : (
           <ul className="space-y-2">
@@ -216,7 +289,7 @@ function Cuerpo({
                   {c.titulo}
                   {c.estado !== "validada" ? (
                     <span className="ml-2 rounded-full border border-destructive/40 bg-destructive/10 px-2 py-0.5 text-xs text-destructive">
-                      {c.estado === "retirada" ? "Retirada: no se podrá enviar" : "Sin validar: no se podrá enviar"}
+                      {c.estado === "retirada" ? "Retirada: no se podrá enviar" : "Borrador: falta validarla"}
                     </span>
                   ) : null}
                 </label>
@@ -378,6 +451,7 @@ export default function EditorDocumento({
   inicial,
   clausulas,
   ia,
+  tarifas = [],
 }: {
   accion: Accion
   documentoId: string
@@ -387,6 +461,8 @@ export default function EditorDocumento({
   inicial: Valores
   clausulas: ClausulaEditor[]
   ia: AyudaIa
+  /** Tarifas del catálogo del servicio del documento. */
+  tarifas?: TarifaEditor[]
 }) {
   const [estado, ejecutar] = useActionState(accion, ESTADO_INICIAL)
   const v = estado.valores ?? inicial
@@ -396,7 +472,7 @@ export default function EditorDocumento({
       <Aviso error={estado.error} />
       <input type="hidden" name="id" value={documentoId} />
       <input type="hidden" name="version_base" value={versionBase} />
-      <Cuerpo v={v} clausulas={clausulas} tipo={tipo} ia={ia} />
+      <Cuerpo v={v} clausulas={clausulas} tipo={tipo} ia={ia} tarifas={tarifas} />
     </form>
   )
 }

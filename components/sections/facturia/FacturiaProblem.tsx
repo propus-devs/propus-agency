@@ -4,40 +4,43 @@ import {
   GaugeIcon,
   FileSpreadsheetIcon,
   UsersIcon,
+  ReceiptTextIcon,
 } from "lucide-react"
 import type { Lang } from "@/lib/i18n/idiomas"
 
-const iconos = [KeyboardOffIcon, GitBranchIcon, GaugeIcon, FileSpreadsheetIcon, UsersIcon]
+const iconos = [KeyboardOffIcon, GitBranchIcon, GaugeIcon, FileSpreadsheetIcon, UsersIcon, ReceiptTextIcon]
 
 interface Textos {
   titulo: [string, string]
   subtitulo: string
-  problemas: [string, string, string, string, string]
+  problemas: [string, string, string, string, string, string]
 }
 
 const textos: Record<Lang, Textos> = {
   es: {
     titulo: ["Deja de perder horas ", "tecleando facturas"],
     subtitulo:
-      "FacturIA automatiza el ciclo completo de tus documentos contables para que recuperes el control de cada euro.",
+      "FacturIA lee, ordena y mide tus documentos contables para que recuperes el control de cada euro.",
     problemas: [
       "Eliminar la entrada manual de datos de facturas, propensa a errores.",
       "Tener un flujo de revisión y aprobación claro y auditable.",
-      "Conocer en tiempo real ingresos, gastos, beneficio e IVA.",
+      "Conocer ingresos, gastos, beneficio e IVA de cada periodo.",
       "Generar informes y exportaciones (Excel, CSV, PDF) en segundos.",
       "Centralizar la relación con proveedores y clientes.",
+      "Emitir facturas y presupuestos en el mismo sitio.",
     ],
   },
   en: {
     titulo: ["Stop losing hours ", "typing invoices"],
     subtitulo:
-      "FacturIA automates the whole cycle of your accounting documents so you regain control of every euro.",
+      "FacturIA reads, files and measures your accounting documents so you regain control of every euro.",
     problemas: [
       "Eliminate manual entry of invoice data, which is error-prone.",
       "Have a clear, auditable review and approval workflow.",
-      "Know income, expenses, profit and VAT in real time.",
+      "Know income, expenses, profit and VAT for any period.",
       "Generate reports and exports (Excel, CSV, PDF) in seconds.",
       "Centralize your relationship with suppliers and customers.",
+      "Issue invoices and quotes in the same place.",
     ],
   },
 }

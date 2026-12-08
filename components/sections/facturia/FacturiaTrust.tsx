@@ -1,14 +1,7 @@
-import {
-  LockIcon,
-  ShieldIcon,
-  KeyRoundIcon,
-  PaletteIcon,
-  ScrollTextIcon,
-  ServerIcon,
-} from "lucide-react"
+import { LockIcon, FileLockIcon, UserCheckIcon, PaletteIcon, ScrollTextIcon } from "lucide-react"
 import type { Lang } from "@/lib/i18n/idiomas"
 
-const iconos = [LockIcon, ShieldIcon, KeyRoundIcon, PaletteIcon, ScrollTextIcon, ServerIcon]
+const iconos = [LockIcon, FileLockIcon, UserCheckIcon, PaletteIcon, ScrollTextIcon]
 
 interface Razon {
   title: string
@@ -18,7 +11,7 @@ interface Razon {
 interface Textos {
   etiqueta: string
   titulo: [string, string]
-  razones: [Razon, Razon, Razon, Razon, Razon, Razon]
+  razones: [Razon, Razon, Razon, Razon, Razon]
 }
 
 const textos: Record<Lang, Textos> = {
@@ -28,27 +21,23 @@ const textos: Record<Lang, Textos> = {
     razones: [
       {
         title: "Tus datos siempre aislados y privados",
-        description: "Arquitectura multiempresa: cada empresa tiene sus datos totalmente separados y seguros.",
+        description: "Cada empresa ve solo sus datos.",
       },
       {
-        title: "Seguridad de datos",
-        description: "Acceso restringido a usuarios autenticados y claves API cifradas.",
+        title: "Archivos privados",
+        description: "Tus archivos no tienen dirección pública: solo se abren con la sesión iniciada.",
       },
       {
-        title: "Roles y permisos",
-        description: "Control de quién puede ver y hacer qué dentro de la empresa.",
+        title: "Tú tienes la última palabra",
+        description: "La IA propone los datos y avisa de las incidencias; aprobar es cosa tuya.",
       },
       {
         title: "Personalización de marca",
-        description: "Logo y color corporativo propios en la plataforma e informes.",
+        description: "El logo de tu empresa en la aplicación y en los PDF.",
       },
       {
-        title: "Auditoría completa",
-        description: "Registro de cada acción con su autor y fecha.",
-      },
-      {
-        title: "Tecnología robusta",
-        description: "Construido sobre Django, el mismo framework que usan Instagram o Spotify.",
+        title: "Historial por documento",
+        description: "Cada documento guarda su historial y las versiones anteriores.",
       },
     ],
   },
@@ -58,27 +47,23 @@ const textos: Record<Lang, Textos> = {
     razones: [
       {
         title: "Your data, always isolated and private",
-        description: "Multi-company architecture: each company has its data completely separate and secure.",
+        description: "Each company only sees its own data.",
       },
       {
-        title: "Data security",
-        description: "Access restricted to authenticated users and encrypted API keys.",
+        title: "Private files",
+        description: "Your files have no public address: they only open when you're signed in.",
       },
       {
-        title: "Roles and permissions",
-        description: "Control over who can see and do what within the company.",
+        title: "You have the final say",
+        description: "The AI suggests the data and flags issues; approving is up to you.",
       },
       {
         title: "Brand customization",
-        description: "Your own logo and corporate color on the platform and the reports.",
+        description: "Your company logo in the app and on the PDFs.",
       },
       {
-        title: "Full audit trail",
-        description: "A record of every action with its author and date.",
-      },
-      {
-        title: "Robust technology",
-        description: "Built on Django, the same framework used by Instagram or Spotify.",
+        title: "History for every document",
+        description: "Each document keeps its history and earlier versions.",
       },
     ],
   },
@@ -102,13 +87,13 @@ export default function FacturiaTrust({ lang = "es" }: { lang?: Lang }) {
           </h2>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="flex flex-wrap justify-center gap-4">
           {t.razones.map((r, i) => {
             const Icon = iconos[i]
             return (
               <div
                 key={i}
-                className="rounded-2xl border border-white/8 bg-facturia-card/60 p-6 backdrop-blur-sm transition-colors hover:border-facturia/40"
+                className="w-full rounded-2xl sm:w-[calc(50%-0.5rem)] lg:w-[calc(33.333%-0.667rem)] border border-white/8 bg-facturia-card/60 p-6 backdrop-blur-sm transition-colors hover:border-facturia/40"
               >
                 <div className="mb-4 flex size-11 items-center justify-center rounded-xl bg-facturia/12">
                   <Icon className="size-5 text-facturia" />

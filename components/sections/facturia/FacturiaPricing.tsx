@@ -39,10 +39,11 @@ const textos: Record<Lang, Textos> = {
     tope: `Hasta ${DOCUMENTOS} documentos al mes`,
     incluye: [
       "Captura de facturas con OCR e IA",
-      "Revisión y aprobación automática",
-      "Panel de métricas en tiempo real",
-      "Informes para tu gestoría",
-      "Tus datos aislados y con auditoría completa",
+      "Revisión y aprobación con el original a la vista",
+      "Emisión de facturas y presupuestos",
+      "Panel de métricas por periodo",
+      "Exportación a Excel, CSV y PDF para tu gestoría",
+      "Tus datos aislados y con historial por documento",
     ],
     boton: "Pruébalo con tus facturas",
     masVolumen:
@@ -61,10 +62,11 @@ const textos: Record<Lang, Textos> = {
     tope: `Up to ${DOCUMENTOS} documents a month`,
     incluye: [
       "Invoice capture with OCR and AI",
-      "Automatic review and approval",
-      "Real-time metrics dashboard",
-      "Reports for your accountant",
-      "Your data isolated, with a full audit trail",
+      "Review and approval with the original in view",
+      "Invoice and quote issuing",
+      "Metrics dashboard by period",
+      "Export to Excel, CSV and PDF for your accountant",
+      "Your data isolated, with a history for every document",
     ],
     boton: "Try it with your invoices",
     masVolumen:

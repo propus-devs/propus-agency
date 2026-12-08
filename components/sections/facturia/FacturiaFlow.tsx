@@ -1,7 +1,7 @@
-import { UploadCloudIcon, ScanLineIcon, ShieldCheckIcon, BarChart3Icon, FileDownIcon } from "lucide-react"
+import { UploadCloudIcon, ScanLineIcon, UserCheckIcon, FolderTreeIcon, BarChart3Icon } from "lucide-react"
 import type { Lang } from "@/lib/i18n/idiomas"
 
-const iconos = [UploadCloudIcon, ScanLineIcon, ShieldCheckIcon, BarChart3Icon, FileDownIcon]
+const iconos = [UploadCloudIcon, ScanLineIcon, UserCheckIcon, FolderTreeIcon, BarChart3Icon]
 
 interface Paso {
   title: string
@@ -20,27 +20,27 @@ const textos: Record<Lang, Textos> = {
     etiqueta: "Cómo funciona",
     titulo: ["Un flujo ", "sin fricción"],
     subtitulo:
-      "De la subida del documento al informe contable, sin intervención manual cuando no hace falta.",
+      "La IA hace el trabajo de teclear; tú decides qué se aprueba.",
     pasos: [
       {
-        title: "Subes o envías la factura",
-        description: "Foto, PDF o ingesta automática vía API desde tus otros sistemas.",
+        title: "Subes o haces foto",
+        description: "Arrastra tus archivos desde el ordenador o usa «Hacer foto» en el móvil.",
       },
       {
-        title: "La IA extrae los datos (OCR)",
-        description: "Número, fecha, base, IVA, total y emisor — cada dato con su nivel de confianza.",
+        title: "La IA lee y comprueba",
+        description: "Extrae los datos y avisa si algo no cuadra o está duplicado.",
       },
       {
-        title: "Aprobación automática o revisión",
-        description: "Alta confianza se aprueba sola; las dudosas pasan a revisión manual.",
+        title: "Revisas y apruebas",
+        description: "Con el original al lado, corriges lo que haga falta y das el visto bueno.",
       },
       {
-        title: "Consultas tus métricas",
-        description: "Ingresos, gastos, beneficio e IVA en el dashboard, en tiempo real.",
+        title: "Se archiva solo",
+        description: "Compras o ventas, año, trimestre, empresa y tipo.",
       },
       {
-        title: "Exportas para tu gestoría",
-        description: "Informes en Excel, CSV o PDF listos en segundos.",
+        title: "Analizas y exportas",
+        description: "Métricas por periodo y exportación a Excel, CSV o PDF.",
       },
     ],
   },
@@ -48,27 +48,27 @@ const textos: Record<Lang, Textos> = {
     etiqueta: "How it works",
     titulo: ["A ", "frictionless flow"],
     subtitulo:
-      "From uploading the document to the accounting report, with no manual intervention when it isn't needed.",
+      "The AI does the typing; you decide what gets approved.",
     pasos: [
       {
-        title: "You upload or send the invoice",
-        description: "Photo, PDF or automatic intake via API from your other systems.",
+        title: "Upload or take a photo",
+        description: "Drag in files from your computer or take a photo with your phone.",
       },
       {
-        title: "AI extracts the data (OCR)",
-        description: "Number, date, base, VAT, total and issuer — each data point with its confidence level.",
+        title: "The AI reads and checks",
+        description: "It extracts the data and warns you if something doesn't add up or is a duplicate.",
       },
       {
-        title: "Automatic approval or review",
-        description: "High confidence approves itself; doubtful ones go to manual review.",
+        title: "You review and approve",
+        description: "With the original alongside, fix whatever is needed and give the go-ahead.",
       },
       {
-        title: "You check your metrics",
-        description: "Income, expenses, profit and VAT on the dashboard, in real time.",
+        title: "It files itself",
+        description: "Purchases or sales, year, quarter, company and type.",
       },
       {
-        title: "You export for your accountant",
-        description: "Reports in Excel, CSV or PDF ready in seconds.",
+        title: "Analyse and export",
+        description: "Metrics by period and export to Excel, CSV or PDF.",
       },
     ],
   },

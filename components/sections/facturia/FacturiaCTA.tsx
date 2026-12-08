@@ -1,5 +1,6 @@
 import Link from "next/link"
-import { ArrowRightIcon } from "lucide-react"
+import Image from "next/image"
+import { ArrowRightIcon, ExternalLinkIcon } from "lucide-react"
 import { TiltCtaButton } from "@/components/ui/tilt-cta-button"
 import { ruta, type Lang } from "@/lib/i18n/idiomas"
 
@@ -8,22 +9,25 @@ interface Textos {
   descripcion: string
   boton: string
   nota: string
+  entrar: string
 }
 
 const textos: Record<Lang, Textos> = {
   es: {
     titulo: ["¿Listo para dejar de teclear y ", "empezar a controlar?"],
     descripcion:
-      "Solicita una demo y descubre en 15 minutos cómo FacturIA automatiza tus facturas, tus movimientos financieros y tus informes para la gestoría.",
+      "Solicita una demo y descubre en 15 minutos cómo FacturIA lee las facturas que recibes, emite las tuyas y deja todo listo para tu gestoría.",
     boton: "Solicita una demo",
     nota: "Sin compromiso. Te enseñamos la plataforma con tus propios documentos.",
+    entrar: "¿Ya la usas? Entra en facturia.xyz",
   },
   en: {
     titulo: ["Ready to stop typing and ", "start taking control?"],
     descripcion:
-      "Request a demo and find out in 15 minutes how FacturIA automates your invoices, your financial transactions and your reports for your accountant.",
+      "Request a demo and find out in 15 minutes how FacturIA reads the invoices you receive, issues your own and leaves everything ready for your accountant.",
     boton: "Request a demo",
     nota: "No strings attached. We show you the platform with your own documents.",
+    entrar: "Already a user? Sign in at facturia.xyz",
   },
 }
 
@@ -41,6 +45,16 @@ export default function FacturiaCTA({ lang = "es" }: { lang?: Lang }) {
           </div>
 
           <div className="relative">
+            {/* El icono trae mucho margen: se amplía dentro del recuadro. */}
+            <span className="mx-auto mb-6 block size-20 overflow-hidden rounded-3xl border border-facturia/30 shadow-lg shadow-facturia/20">
+              <Image
+                src="/img/facturia/icono.png"
+                alt=""
+                width={160}
+                height={160}
+                className="size-full scale-150 object-cover"
+              />
+            </span>
             <h2 className="text-3xl font-semibold tracking-tight text-white md:text-4xl">
               {t.titulo[0]}
               <span className="bg-linear-to-r from-facturia to-facturia-dark bg-clip-text text-transparent">
@@ -67,6 +81,16 @@ export default function FacturiaCTA({ lang = "es" }: { lang?: Lang }) {
             </div>
 
             <p className="mt-4 text-xs text-facturia-muted">{t.nota}</p>
+
+            <a
+              href="https://facturia.xyz"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-6 inline-flex items-center gap-1.5 text-sm text-facturia underline-offset-4 hover:underline"
+            >
+              {t.entrar}
+              <ExternalLinkIcon className="size-3.5" />
+            </a>
           </div>
         </div>
       </div>

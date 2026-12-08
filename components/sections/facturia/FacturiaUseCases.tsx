@@ -1,7 +1,7 @@
-import { BriefcaseIcon, BuildingIcon, CalculatorIcon, FileTextIcon } from "lucide-react"
+import { BriefcaseIcon, BuildingIcon, FileTextIcon, SendIcon } from "lucide-react"
 import type { Lang } from "@/lib/i18n/idiomas"
 
-const iconos = [BriefcaseIcon, CalculatorIcon, BuildingIcon]
+const iconos = [BriefcaseIcon, SendIcon, BuildingIcon]
 
 interface Caso {
   title: string
@@ -13,7 +13,7 @@ interface Textos {
   titulo: [string, string]
   casos: [Caso, Caso, Caso]
   tiposTitulo: string
-  tipos: [string, string, string, string]
+  tipos: [string, string, string, string, string, string, string]
   clasificacion: string
 }
 
@@ -27,16 +27,16 @@ const textos: Record<Lang, Textos> = {
         description: "Que quieren dejar de teclear facturas y ganar control de su tesorería sin esfuerzo.",
       },
       {
-        title: "Gestorías y asesorías",
-        description: "Que procesan documentos de varios clientes y necesitan orden multiempresa.",
+        title: "Negocios que entregan sus facturas a la gestoría",
+        description: "Que quieren llegar al cierre con todo revisado, ordenado por trimestre y exportado.",
       },
       {
         title: "Departamentos financieros",
-        description: "Que requieren control de IVA, flujo de caja y trazabilidad de cada aprobación.",
+        description: "Que requieren control del IVA, de ingresos y gastos y del historial de cada documento.",
       },
     ],
     tiposTitulo: "Tipos de documentos soportados",
-    tipos: ["Facturas", "Albaranes", "Facturas rectificativas", "Abonos de albarán"],
+    tipos: ["Facturas", "Tickets", "Albaranes", "Presupuestos", "Proformas", "Facturas rectificativas", "Abonos de albarán"],
     clasificacion: "Con clasificación automática en ingresos (ventas) o gastos (compras).",
   },
   en: {
@@ -48,16 +48,16 @@ const textos: Record<Lang, Textos> = {
         description: "Who want to stop typing invoices and gain control of their cash flow effortlessly.",
       },
       {
-        title: "Accounting firms and advisors",
-        description: "Who process documents for several clients and need multi-company order.",
+        title: "Businesses that hand their invoices to an accountant",
+        description: "Who want to reach the quarter close with everything reviewed, filed by quarter and exported.",
       },
       {
         title: "Finance departments",
-        description: "Who need control of VAT, cash flow and traceability of every approval.",
+        description: "Who need control of VAT, income and expenses and the history of every document.",
       },
     ],
     tiposTitulo: "Supported document types",
-    tipos: ["Invoices", "Delivery notes", "Corrective invoices", "Delivery note credits"],
+    tipos: ["Invoices", "Receipts", "Delivery notes", "Quotes", "Pro formas", "Corrective invoices", "Delivery note credits"],
     clasificacion: "With automatic classification into income (sales) or expenses (purchases).",
   },
 }

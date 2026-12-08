@@ -1,24 +1,27 @@
 import {
   ScanLineIcon,
   BadgeCheckIcon,
+  FolderTreeIcon,
+  ReceiptTextIcon,
   HistoryIcon,
   WalletIcon,
   BarChart3Icon,
   Building2Icon,
   FileDownIcon,
-  PlugIcon,
 } from "lucide-react"
 import type { Lang } from "@/lib/i18n/idiomas"
 
+// Mismo orden que `funciones`.
 const iconos = [
   ScanLineIcon,
   BadgeCheckIcon,
+  FolderTreeIcon,
+  ReceiptTextIcon,
   HistoryIcon,
   WalletIcon,
   BarChart3Icon,
   Building2Icon,
   FileDownIcon,
-  PlugIcon,
 ]
 
 interface Funcion {
@@ -38,68 +41,74 @@ const textos: Record<Lang, Textos> = {
     etiqueta: "Funcionalidades",
     titulo: ["Todo lo que necesitas para ", "reducir trabajo manual"],
     subtitulo:
-      "Desde la captura hasta el informe final, FacturIA cubre el ciclo completo de tus documentos contables.",
+      "Desde la foto de un ticket hasta la factura que envías a tu cliente, todo dentro de la aplicación.",
     funciones: [
       {
         title: "Captura inteligente de documentos",
         points: [
-          "Ingesta de facturas, albaranes, facturas rectificativas y abonos.",
-          "Lectura automática con OCR + IA: número, fecha, base imponible, IVA, total y emisor.",
-          "Cada dato extraído incluye un nivel de confianza, para saber qué revisar.",
+          "Arrastra archivos o haz una foto con el móvil: PDF, JPG, PNG, WEBP, GIF y HEIC, hasta 20 por subida (20 MB cada uno y PDF de 20 páginas).",
+          "OCR e IA (Claude, de Anthropic) leen emisor, NIF/CIF, número, fecha, base, IVA, recargo, retención, total y líneas, y distinguen compra de venta.",
+          "Comprueba que los importes cuadren, que el NIF/CIF/NIE sea válido, fechas y tipos de IVA poco habituales y documentos duplicados.",
         ],
       },
       {
-        title: "Revisión y aprobación automática",
+        title: "Revisión y aprobación",
         points: [
-          "Niveles de revisión: automático, manual, recomendado u obligatorio.",
-          "Las facturas con alta confianza se aprueban solas; las dudosas se marcan.",
-          "Estados claros y trazabilidad total: quién aprobó, rechazó o editó y cuándo.",
+          "El documento original junto a los datos: corrige, aprueba, rechaza, archiva o rectifica.",
+          "Cada documento tiene un nivel de confianza y un nivel de revisión.",
+          "Las incidencias te dicen qué mirar. La última palabra es tuya.",
+        ],
+      },
+      {
+        title: "Archivo ordenado solo",
+        points: [
+          "Carpetas automáticas: Compras o Ventas, año, trimestre, empresa y tipo.",
+          "Crea además tus propias carpetas y subcarpetas.",
+        ],
+      },
+      {
+        title: "Facturas y presupuestos",
+        points: [
+          "Facturas, tickets, presupuestos, proformas y rectificativas con numeración correlativa, IVA, descuentos, recargo de equivalencia e IRPF.",
+          "PDF con el logo de tu empresa y envío por email.",
+          "Tu cliente acepta, rechaza o comenta el presupuesto desde un enlace, y lo conviertes en factura.",
         ],
       },
       {
         title: "Rectificaciones con histórico",
         points: [
-          "Crea versiones rectificativas manteniendo el documento original.",
-          "Solo la versión vigente queda activa, conservando todo el historial.",
+          "Rectifica un documento sin perder las versiones anteriores.",
+          "Cada documento guarda su historial.",
         ],
       },
       {
         title: "Movimientos financieros",
         points: [
-          "Ingresos y gastos más allá de las facturas: efectivo, transferencia, tarjeta, Bizum, cheque…",
-          "Categorías personalizables con iconos y colores.",
-          "Adjunta recibos y marca movimientos como recurrentes o conciliados.",
+          "Ingresos y gastos más allá de las facturas, con su forma de pago.",
+          "Categorías de gasto e ingreso.",
+          "Adjunta el recibo y marca el movimiento como conciliado.",
         ],
       },
       {
         title: "Dashboard de métricas",
         points: [
-          "Ingresos, gastos, beneficio y margen en tiempo real.",
-          "Control de IVA repercutido, soportado y saldo.",
-          "Tasa de aprobación, aprobación automática y confianza media del OCR.",
+          "Ingresos, gastos, beneficio y margen por periodo.",
+          "IVA repercutido, soportado y saldo.",
+          "Evolución por trimestre y principales terceros.",
         ],
       },
       {
         title: "Proveedores y clientes",
         points: [
-          "Alta automática de empresas a partir de las facturas ingeridas.",
-          "Detección automática de proveedor (gasto) o cliente (ingreso).",
-          "Identificación por CIF/NIF con normalización automática.",
+          "Se crean solos a partir de tus documentos.",
+          "Sin duplicados.",
         ],
       },
       {
         title: "Exportaciones profesionales",
         points: [
-          "Exporta en Excel, CSV y PDF.",
-          "Vista previa antes de exportar con resúmenes y subtotales.",
-          "Informes PDF con diseño cuidado, listos para la gestoría.",
-        ],
-      },
-      {
-        title: "Integración vía API",
-        points: [
-          "API REST para ingesta automatizada desde otros sistemas.",
-          "Claves API seguras con entornos live y test.",
+          "Exporta los documentos aprobados a Excel, CSV y PDF.",
+          "Vista previa antes de exportar.",
         ],
       },
     ],
@@ -108,68 +117,74 @@ const textos: Record<Lang, Textos> = {
     etiqueta: "Features",
     titulo: ["Everything you need to ", "cut manual work"],
     subtitulo:
-      "From capture to the final report, FacturIA covers the whole cycle of your accounting documents.",
+      "From the photo of a receipt to the invoice you send your customer, all inside the app.",
     funciones: [
       {
         title: "Smart document capture",
         points: [
-          "Intake of invoices, delivery notes, corrective invoices and credit notes.",
-          "Automatic reading with OCR + AI: number, date, taxable base, VAT, total and issuer.",
-          "Every extracted data point comes with a confidence level, so you know what to review.",
+          "Drag and drop files or take a photo with your phone: PDF, JPG, PNG, WEBP, GIF and HEIC, up to 20 per upload (20 MB each, PDFs up to 20 pages).",
+          "OCR and AI (Claude, by Anthropic) read issuer, tax ID, number, date, base, VAT, surcharge, withholding, total and lines, and tell purchases from sales.",
+          "It checks that the amounts add up, that the NIF/CIF/NIE is valid, unusual dates and VAT rates, and duplicate documents.",
         ],
       },
       {
-        title: "Automatic review and approval",
+        title: "Review and approval",
         points: [
-          "Review levels: automatic, manual, recommended or mandatory.",
-          "High-confidence invoices approve themselves; doubtful ones are flagged.",
-          "Clear statuses and full traceability: who approved, rejected or edited, and when.",
+          "The original document next to the data: correct, approve, reject, archive or issue a correction.",
+          "Every document has a confidence level and a review level.",
+          "Flagged issues tell you what to look at. You have the final say.",
+        ],
+      },
+      {
+        title: "Filing that does itself",
+        points: [
+          "Automatic folders: purchases or sales, year, quarter, company and type.",
+          "Add your own folders and subfolders too.",
+        ],
+      },
+      {
+        title: "Invoices and quotes",
+        points: [
+          "Invoices, receipts, quotes, pro formas and corrective invoices with sequential numbering, VAT, discounts, equivalence surcharge and IRPF withholding.",
+          "PDF with your company logo, sent by email.",
+          "Your customer accepts, rejects or comments on a quote from a link, and you turn it into an invoice.",
         ],
       },
       {
         title: "Corrections with history",
         points: [
-          "Create corrective versions while keeping the original document.",
-          "Only the current version stays active, preserving the whole history.",
+          "Correct a document without losing earlier versions.",
+          "Every document keeps its history.",
         ],
       },
       {
         title: "Financial transactions",
         points: [
-          "Income and expenses beyond invoices: cash, bank transfer, card, Bizum, check…",
-          "Customizable categories with icons and colors.",
-          "Attach receipts and mark transactions as recurring or reconciled.",
+          "Income and expenses beyond invoices, each with its payment method.",
+          "Expense and income categories.",
+          "Attach the receipt and mark the transaction as reconciled.",
         ],
       },
       {
         title: "Metrics dashboard",
         points: [
-          "Income, expenses, profit and margin in real time.",
-          "Control of VAT charged, VAT paid and balance.",
-          "Approval rate, automatic approval and average OCR confidence.",
+          "Income, expenses, profit and margin by period.",
+          "VAT charged, VAT paid and balance.",
+          "Quarterly trend and top customers and suppliers.",
         ],
       },
       {
         title: "Suppliers and customers",
         points: [
-          "Companies are created automatically from the ingested invoices.",
-          "Automatic detection of supplier (expense) or customer (income).",
-          "Identification by CIF/NIF with automatic normalization.",
+          "Created automatically from your documents.",
+          "No duplicates.",
         ],
       },
       {
         title: "Professional exports",
         points: [
-          "Export to Excel, CSV and PDF.",
-          "Preview before exporting, with summaries and subtotals.",
-          "Carefully designed PDF reports, ready for your accountant.",
-        ],
-      },
-      {
-        title: "API integration",
-        points: [
-          "REST API for automated intake from other systems.",
-          "Secure API keys with live and test environments.",
+          "Export approved documents to Excel, CSV and PDF.",
+          "Preview before exporting.",
         ],
       },
     ],
@@ -195,7 +210,7 @@ export default function FacturiaFeatures({ lang = "es" }: { lang?: Lang }) {
           <p className="mt-4 text-muted-foreground">{t.subtitulo}</p>
         </div>
 
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {t.funciones.map((f, i) => {
             const Icon = iconos[i]
             return (

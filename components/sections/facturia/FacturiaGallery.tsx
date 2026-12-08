@@ -2,164 +2,213 @@ import Image from "next/image"
 import type { Lang } from "@/lib/i18n/idiomas"
 
 interface Captura {
-  title: string
-  description: string
+  pie: string
+  alt: string
 }
 
 interface Textos {
   etiqueta: string
   titulo: [string, string]
   subtitulo: string
-  /** Fila 1 (tres capturas) */
-  fila1: [Captura, Captura, Captura]
-  detalle: Captura & { alt: string }
-  /** Fila 3 (exportación y gráficos) */
-  fila3: [Captura, Captura]
-  /** Fila 4 (finanzas) */
-  fila4: [Captura, Captura]
+  documentos: string
+  ventas: string
+  finanzas: string
+  detalle: Captura
+  /** Mismo orden que SRC_DOCUMENTOS */
+  capturasDocumentos: [Captura, Captura, Captura, Captura]
+  /** Mismo orden que SRC_VENTAS */
+  capturasVentas: [Captura, Captura, Captura]
+  /** Mismo orden que SRC_FINANZAS */
+  capturasFinanzas: [Captura, Captura, Captura, Captura, Captura]
 }
 
 const textos: Record<Lang, Textos> = {
   es: {
     etiqueta: "La plataforma por dentro",
     titulo: ["Así se ve ", "FacturIA"],
-    subtitulo:
-      "Capturas reales de la plataforma: del documento al informe contable, todo en un mismo entorno.",
-    fila1: [
-      {
-        title: "Panel de inicio",
-        description: "Documentos por revisar, resumen financiero del mes y últimos movimientos de un vistazo.",
-      },
-      {
-        title: "Métricas e IVA",
-        description: "Ingresos, gastos, beneficio y control de IVA repercutido y soportado por periodo.",
-      },
-      {
-        title: "Listado de documentos",
-        description: "Todas tus facturas y albaranes con estado, nivel de revisión y confianza del OCR.",
-      },
-    ],
+    subtitulo: "Capturas reales de la aplicación, con los datos de una empresa ficticia.",
+    documentos: "Documentos",
+    ventas: "Ventas",
+    finanzas: "Finanzas",
     detalle: {
-      title: "Detalle de factura",
-      alt: "Detalle de factura con datos extraídos por OCR",
-      description:
-        "Cada documento con sus datos extraídos por el OCR —base, IVA, total y emisor— y su nivel de confianza, listo para aprobar o rectificar.",
+      pie: "La IA avisa cuando el total no cuadra",
+      alt: "Revisión de una factura: el documento original junto a los datos leídos y un error porque el total no coincide con la base más el IVA",
     },
-    fila3: [
+    capturasDocumentos: [
       {
-        title: "Exportación de documentos",
-        description:
-          "Descarga tus facturas y datos contables en el formato que necesites, listos para tu gestoría o tu software.",
+        pie: "Panel de inicio: pendientes, resumen del mes y avisos",
+        alt: "Panel de inicio con los documentos por revisar, ingresos, gastos, balance y avisos",
       },
       {
-        title: "Gráficos y automatización",
-        description:
-          "Evolución de gastos, ingresos y beneficio junto a las estadísticas de automatización del procesado.",
+        pie: "Documentos con estado, revisión y confianza",
+        alt: "Listado de documentos con su estado, nivel de revisión y porcentaje de confianza",
+      },
+      {
+        pie: "Subida de varios archivos a la vez",
+        alt: "Pantalla de subida con la zona para arrastrar archivos y los formatos admitidos",
+      },
+      {
+        pie: "Compras y ventas ordenadas solas",
+        alt: "Archivo con las carpetas Compras, Ventas, Mis carpetas y Sin clasificar",
       },
     ],
-    fila4: [
+    capturasVentas: [
       {
-        title: "Gastos por categoría",
-        description:
-          "Amplia variedad de categorías por defecto para separar todos tus movimientos de forma ordenada.",
+        pie: "Tu factura en PDF, lista para enviar",
+        alt: "Factura emitida en PDF con los botones para enviarla, rectificarla o descargarla",
       },
       {
-        title: "Movimientos financieros",
-        description:
-          "Historial completo de movimientos con su importe, método de pago, fecha y categoría, conciliado con tu recibo.",
+        pie: "Crea una factura con los totales calculados",
+        alt: "Formulario de nueva factura con dos conceptos, base imponible, IVA y total",
+      },
+      {
+        pie: "Presupuestos con su estado",
+        alt: "Listado de presupuestos con cliente, fecha, total y estado",
+      },
+    ],
+    capturasFinanzas: [
+      {
+        pie: "Beneficio, margen e IVA del periodo",
+        alt: "Métricas del año: beneficio, margen, evolución mensual e IVA repercutido y soportado",
+      },
+      {
+        pie: "Evolución por trimestre y principales terceros",
+        alt: "Gráfico de ingresos y gastos por trimestre junto a los principales clientes y proveedores",
+      },
+      {
+        pie: "Movimientos con método y conciliación",
+        alt: "Listado de movimientos con categoría, forma de pago, estado de conciliación e importe",
+      },
+      {
+        pie: "Categorías de gasto e ingreso",
+        alt: "Categorías agrupadas en gastos, ingresos, inversión y préstamos",
+      },
+      {
+        pie: "Exporta a Excel, CSV o PDF con vista previa",
+        alt: "Vista previa de exportación con totales, formato elegido y documentos aprobados",
       },
     ],
   },
   en: {
     etiqueta: "The platform inside",
-    titulo: ["This is what ", "FacturIA"],
-    subtitulo:
-      "Real screenshots of the platform: from document to accounting report, all in one environment.",
-    fila1: [
-      {
-        title: "Home panel",
-        description: "Documents to review, the month's financial summary and the latest transactions at a glance.",
-      },
-      {
-        title: "Metrics and VAT",
-        description: "Income, expenses, profit and control of VAT charged and paid, by period.",
-      },
-      {
-        title: "Document list",
-        description: "All your invoices and delivery notes with status, review level and OCR confidence.",
-      },
-    ],
+    titulo: ["This is what ", "FacturIA looks like"],
+    subtitulo: "Real screenshots of the app (in Spanish), with data from a made-up company.",
+    documentos: "Documents",
+    ventas: "Sales",
+    finanzas: "Finances",
     detalle: {
-      title: "Invoice detail",
-      alt: "Invoice detail with data extracted by OCR",
-      description:
-        "Each document with its OCR-extracted data —base, VAT, total and issuer— and its confidence level, ready to approve or correct.",
+      pie: "The AI warns you when the total doesn't add up",
+      alt: "Invoice review: the original document next to the extracted data and an error because the total doesn't match the base plus VAT",
     },
-    fila3: [
+    capturasDocumentos: [
       {
-        title: "Document export",
-        description:
-          "Download your invoices and accounting data in the format you need, ready for your accountant or your software.",
+        pie: "Home panel: pending items, monthly summary and alerts",
+        alt: "Home panel with documents to review, income, expenses, balance and alerts",
       },
       {
-        title: "Charts and automation",
-        description:
-          "Evolution of expenses, income and profit alongside the processing automation statistics.",
+        pie: "Documents with status, review level and confidence",
+        alt: "Document list with status, review level and confidence percentage",
+      },
+      {
+        pie: "Upload several files at once",
+        alt: "Upload screen with the drag and drop area and the accepted formats",
+      },
+      {
+        pie: "Purchases and sales, filed automatically",
+        alt: "Archive with the purchases, sales, own folders and unclassified folders",
       },
     ],
-    fila4: [
+    capturasVentas: [
       {
-        title: "Expenses by category",
-        description:
-          "A wide range of default categories to keep all your transactions neatly separated.",
+        pie: "Your invoice as a PDF, ready to send",
+        alt: "Issued invoice as a PDF with buttons to send, correct or download it",
       },
       {
-        title: "Financial transactions",
-        description:
-          "Full history of transactions with their amount, payment method, date and category, reconciled with your receipt.",
+        pie: "Create an invoice with the totals worked out",
+        alt: "New invoice form with two lines, taxable base, VAT and total",
+      },
+      {
+        pie: "Quotes and their status",
+        alt: "List of quotes with customer, date, total and status",
+      },
+    ],
+    capturasFinanzas: [
+      {
+        pie: "Profit, margin and VAT for the period",
+        alt: "Yearly metrics: profit, margin, monthly trend and VAT charged and paid",
+      },
+      {
+        pie: "Quarterly trend and top customers and suppliers",
+        alt: "Chart of income and expenses by quarter next to the top customers and suppliers",
+      },
+      {
+        pie: "Transactions with payment method and reconciliation",
+        alt: "Transaction list with category, payment method, reconciliation status and amount",
+      },
+      {
+        pie: "Expense and income categories",
+        alt: "Categories grouped into expenses, income, investment and loans",
+      },
+      {
+        pie: "Export to Excel, CSV or PDF with a preview",
+        alt: "Export preview with totals, chosen format and approved documents",
       },
     ],
   },
 }
 
 // Las imágenes no dependen del idioma, solo su texto.
-const SRC_FILA1 = ["/img/facturia/dashboard.png", "/img/facturia/metrics.png", "/img/facturia/documents.png"]
-const SRC_FILA3 = ["/img/facturia/export.png", "/img/facturia/graphics.png"]
-const SRC_FILA4 = ["/img/facturia/finance-categories.png", "/img/facturia/finance-movements.png"]
+const SRC_DOCUMENTOS = ["dashboard", "documents", "subir", "archivo"]
+const SRC_VENTAS = ["factura-emitida", "nueva-factura", "presupuestos"]
+const SRC_FINANZAS = ["metrics", "graphics", "finance-movements", "finance-categories", "export"]
 
-function BarraNavegador() {
+function Figura({
+  nombre,
+  pie,
+  alt,
+  sizes = "(min-width: 1024px) 42rem, (min-width: 640px) 50vw, 100vw",
+  className = "lg:flex-1 lg:hover:flex-[2.5]",
+}: { nombre: string; sizes?: string; className?: string } & Captura) {
   return (
-    <div className="flex items-center gap-1.5 border-b border-white/8 bg-facturia-bg px-4 py-3">
-      <span className="size-3 rounded-full bg-[#ff5f57]" />
-      <span className="size-3 rounded-full bg-[#febc2e]" />
-      <span className="size-3 rounded-full bg-[#28c840]" />
+    <figure
+      className={`overflow-hidden rounded-2xl border border-white/8 bg-facturia-card/60 backdrop-blur-sm transition-all duration-500 ease-out hover:border-facturia/40 hover:shadow-xl hover:shadow-facturia/5 ${className}`}
+    >
+      {/* Barra del navegador */}
+      <div className="flex items-center gap-1.5 border-b border-white/8 bg-facturia-bg px-4 py-3" aria-hidden>
+        <span className="size-3 rounded-full bg-[#ff5f57]" />
+        <span className="size-3 rounded-full bg-[#febc2e]" />
+        <span className="size-3 rounded-full bg-[#28c840]" />
+      </div>
+
+      <div className="relative aspect-16/10 bg-facturia-bg">
+        <Image src={`/img/facturia/${nombre}.png`} alt={alt} fill sizes={sizes} className="object-cover object-top" />
+      </div>
+
+      <figcaption className="px-5 py-4 text-sm font-medium text-facturia-fg">{pie}</figcaption>
+    </figure>
+  )
+}
+
+/** Fila de capturas; en escritorio la que se señala se ensancha. */
+function Fila({ nombres, capturas }: { nombres: string[]; capturas: Captura[] }) {
+  return (
+    <div className="grid gap-6 sm:grid-cols-2 lg:flex lg:items-start">
+      {capturas.map((c, i) => (
+        <Figura key={nombres[i]} nombre={nombres[i]} {...c} />
+      ))}
     </div>
   )
 }
 
-function Figura({ src, title, description }: { src: string } & Captura) {
+function Bloque({ titulo, children }: { titulo: string; children: React.ReactNode }) {
   return (
-    <figure className="group overflow-hidden rounded-2xl border border-white/8 bg-facturia-card/60 backdrop-blur-sm transition-all duration-500 ease-out hover:border-facturia/40 hover:shadow-xl hover:shadow-facturia/5 lg:flex-1 lg:hover:flex-[3]">
-      {/* Barra del navegador */}
-      <BarraNavegador />
-
-      {/* Captura */}
-      <div className="relative aspect-4/3 overflow-hidden bg-facturia-bg">
-        <Image
-          src={src}
-          alt={title}
-          fill
-          sizes="(max-width: 640px) 100vw, 50vw"
-          className="object-cover object-top transition-all duration-500 group-hover:object-contain group-hover:object-center"
-        />
-      </div>
-
-      {/* Pie */}
-      <figcaption className="flex flex-col gap-1.5 px-6 py-5">
-        <h3 className="text-base font-semibold text-facturia-fg">{title}</h3>
-        <p className="text-sm leading-relaxed text-slate-400">{description}</p>
-      </figcaption>
-    </figure>
+    <div className="mt-16 flex flex-col gap-6 first-of-type:mt-0">
+      <h3 className="flex items-center gap-4 text-lg font-semibold text-facturia-fg">
+        {titulo}
+        <span className="h-px flex-1 bg-linear-to-r from-facturia/30 to-transparent" aria-hidden />
+      </h3>
+      {children}
+    </div>
   )
 }
 
@@ -182,47 +231,26 @@ export default function FacturiaGallery({ lang = "es" }: { lang?: Lang }) {
           <p className="mt-4 text-muted-foreground">{t.subtitulo}</p>
         </div>
 
-        <div className="grid gap-6 sm:grid-cols-2 lg:flex lg:items-start lg:gap-8">
-          {t.fila1.map((shot, i) => (
-            <Figura key={SRC_FILA1[i]} src={SRC_FILA1[i]} {...shot} />
-          ))}
-        </div>
-
-        {/* Segunda fila — detalle de factura */}
-        <figure className="group mx-auto mt-6 max-w-3xl overflow-hidden rounded-2xl border border-white/8 bg-facturia-card/60 backdrop-blur-sm transition-all duration-300 hover:border-facturia/40 hover:shadow-xl hover:shadow-facturia/5 lg:mt-8">
-          {/* Barra del navegador */}
-          <BarraNavegador />
-
-          {/* Captura */}
-          <div className="relative aspect-4/3 overflow-hidden bg-facturia-bg">
-            <Image
-              src="/img/facturia/detalle-factura.png"
-              alt={t.detalle.alt}
-              fill
-              sizes="(max-width: 768px) 100vw, 48rem"
-              className="object-contain object-top transition-transform duration-500 group-hover:scale-[1.02]"
+        <div>
+          <Bloque titulo={t.documentos}>
+            <Figura
+              nombre="detalle-factura"
+              {...t.detalle}
+              sizes="(min-width: 1024px) 56rem, 100vw"
+              className="mx-auto w-full max-w-4xl"
             />
-          </div>
+            <Fila nombres={SRC_DOCUMENTOS.slice(0, 2)} capturas={t.capturasDocumentos.slice(0, 2)} />
+            <Fila nombres={SRC_DOCUMENTOS.slice(2)} capturas={t.capturasDocumentos.slice(2)} />
+          </Bloque>
 
-          {/* Pie */}
-          <figcaption className="flex flex-col gap-1.5 px-6 py-5">
-            <h3 className="text-base font-semibold text-facturia-fg">{t.detalle.title}</h3>
-            <p className="text-sm leading-relaxed text-slate-400">{t.detalle.description}</p>
-          </figcaption>
-        </figure>
+          <Bloque titulo={t.ventas}>
+            <Fila nombres={SRC_VENTAS} capturas={t.capturasVentas} />
+          </Bloque>
 
-        {/* Tercera fila — exportación y gráficos */}
-        <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:mt-8 lg:flex lg:items-start lg:gap-8">
-          {t.fila3.map((shot, i) => (
-            <Figura key={SRC_FILA3[i]} src={SRC_FILA3[i]} {...shot} />
-          ))}
-        </div>
-
-        {/* Cuarta fila — finanzas */}
-        <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:mt-8 lg:flex lg:items-start lg:gap-8">
-          {t.fila4.map((shot, i) => (
-            <Figura key={SRC_FILA4[i]} src={SRC_FILA4[i]} {...shot} />
-          ))}
+          <Bloque titulo={t.finanzas}>
+            <Fila nombres={SRC_FINANZAS.slice(0, 2)} capturas={t.capturasFinanzas.slice(0, 2)} />
+            <Fila nombres={SRC_FINANZAS.slice(2)} capturas={t.capturasFinanzas.slice(2)} />
+          </Bloque>
         </div>
       </div>
     </section>

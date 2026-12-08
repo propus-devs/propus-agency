@@ -15,7 +15,7 @@ const MODIFICADO = {
   autoclinic: "2026-11-14", // /servicios/autoclinic: precio, bandeja de chats y enfoque solo a podología
   ruralprop: "2026-11-10", // /servicios/ruralprop (nueva)
   disenoWeb: "2026-11-10", // /servicios/diseno-web-a-medida (antes /proyectos/web-design)
-  facturia: "2026-11-14", // /servicios/facturia: sección de precio nueva
+  facturia: "2026-12-08", // /servicios/facturia: la aplicación actual (sin integraciones externas, con ventas)
   sobreNosotros: "2026-11-09",
   reservar: "2026-11-12", // /reservar (nueva; sustituye a la agenda de Google)
   blog: "2026-11-09",

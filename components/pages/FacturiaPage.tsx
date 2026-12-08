@@ -7,7 +7,7 @@ import FacturiaFeatures from "@/components/sections/facturia/FacturiaFeatures"
 import FacturiaGallery from "@/components/sections/facturia/FacturiaGallery"
 import FacturiaFlow from "@/components/sections/facturia/FacturiaFlow"
 import FacturiaTrust from "@/components/sections/facturia/FacturiaTrust"
-import FacturiaIntegrations from "@/components/sections/facturia/FacturiaIntegrations"
+import FacturiaMobile from "@/components/sections/facturia/FacturiaMobile"
 import FacturiaUseCases from "@/components/sections/facturia/FacturiaUseCases"
 import FacturiaPricing from "@/components/sections/facturia/FacturiaPricing"
 import FacturiaCTA from "@/components/sections/facturia/FacturiaCTA"
@@ -18,13 +18,13 @@ const SCHEMA: Record<Lang, { name: string; description: string; serviceType: str
   es: {
     name: "FacturIA — Gestión inteligente de facturas con IA",
     description:
-      "Automatización del ciclo completo de facturas: captura con OCR e IA, revisión y aprobación automática, dashboard de métricas en tiempo real y exportación de informes.",
+      "Lectura de facturas con OCR e IA, revisión y aprobación por una persona, archivo ordenado, métricas por periodo, exportación a Excel, CSV y PDF y emisión de facturas y presupuestos.",
     serviceType: "Automatización de procesos administrativos con IA",
   },
   en: {
     name: "FacturIA — Smart invoice management with AI",
     description:
-      "Automation of the whole invoice cycle: OCR and AI capture, automatic review and approval, a real-time metrics dashboard and report export.",
+      "Invoice reading with OCR and AI, review and approval by a person, automatic filing, metrics by period, export to Excel, CSV and PDF, and invoice and quote issuing.",
     serviceType: "AI-powered administrative process automation",
   },
 }
@@ -42,7 +42,7 @@ export default function FacturiaPage({ lang }: { lang: Lang }) {
         <FacturiaFeatures lang={lang} />
         <FacturiaGallery lang={lang} />
         <FacturiaFlow lang={lang} />
-        <FacturiaIntegrations lang={lang} />
+        <FacturiaMobile lang={lang} />
         <FacturiaTrust lang={lang} />
         <FacturiaUseCases lang={lang} />
         <FacturiaPricing lang={lang} />

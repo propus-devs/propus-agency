@@ -5,7 +5,7 @@ import { alternas, ruta } from "@/lib/i18n/idiomas"
 export const metadata: Metadata = {
   title: "FacturIA — Gestión inteligente de facturas con IA",
   description:
-    "FacturIA automatiza el ciclo completo de tus facturas: captura con OCR e IA, revisión y aprobación automática, dashboard de métricas en tiempo real y exportación de informes listos para tu gestoría. Multiempresa y seguro.",
+    "Sube tus facturas: la IA las lee y comprueba, tú apruebas y quedan archivadas, medidas y exportables. Emite además facturas y presupuestos.",
   alternates: {
     canonical: ruta("facturia", "es"),
     languages: alternas("facturia"),
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "FacturIA — Gestión inteligente de facturas con IA",
     description:
-      "De la foto de tu factura al informe contable, sin teclear ni una cifra. Captura OCR + IA, aprobación automática y exportaciones profesionales.",
+      "Tus facturas, sin teclear. Lectura con OCR e IA, revisión, archivo, métricas y emisión de facturas.",
     type: "website",
     locale: "es_ES",
   },

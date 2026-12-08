@@ -1,35 +1,45 @@
 import Link from "next/link"
 import Image from "next/image"
-import { ArrowRightIcon, ScanLineIcon } from "lucide-react"
+import { ArrowRightIcon, ExternalLinkIcon, ScanLineIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { TiltCtaButton } from "@/components/ui/tilt-cta-button"
+import MarcoTelefono from "@/components/sections/facturia/MarcoTelefono"
 import type { Lang } from "@/lib/i18n/idiomas"
 
 interface Textos {
   pastilla: string
-  /** Antes del degradado, el degradado y lo que va tras el salto de línea */
-  titulo: [string, string, string]
+  /** Primera línea y, tras el salto, la que va en degradado */
+  titulo: [string, string]
   descripcion: string
   demo: string
   funcionalidades: string
+  altPanel: string
+  altMovil: string
+  entrar: string
 }
 
 const textos: Record<Lang, Textos> = {
   es: {
     pastilla: "Gestión inteligente de facturas",
-    titulo: ["De la foto de tu factura al ", "informe contable,", "sin teclear ni una cifra."],
+    titulo: ["Tus facturas,", "sin teclear."],
     descripcion:
-      "Plataforma inteligente de gestión de facturas y movimientos financieros para empresas. Captura con OCR e IA, revisión y aprobación automática, y exportación de informes listos para tu gestoría — todo multiempresa y seguro.",
+      "Sube el documento o hazle una foto: la IA lo lee y lo comprueba, tú lo revisas y apruebas, y queda archivado, medido y listo para exportar. Y desde la misma aplicación emites tus facturas y presupuestos.",
     demo: "Solicita una demo",
     funcionalidades: "Ver funcionalidades",
+    entrar: "¿Ya la usas? Entra en facturia.xyz",
+    altPanel: "Panel de inicio de FacturIA con los documentos por revisar, el resumen del mes y los avisos",
+    altMovil: "Revisión de una factura en el móvil, con un aviso de que el total no cuadra",
   },
   en: {
     pastilla: "Smart invoice management",
-    titulo: ["From a photo of your invoice to the ", "accounting report,", "without typing a single figure."],
+    titulo: ["Your invoices,", "no typing."],
     descripcion:
-      "A smart platform for managing invoices and financial transactions for businesses. OCR and AI capture, automatic review and approval, and export of reports ready for your accountant — all multi-company and secure.",
+      "Upload the document or take a photo: the AI reads and checks it, you review and approve it, and it ends up filed, measured and ready to export. And you issue your invoices and quotes from the same app.",
     demo: "Request a demo",
     funcionalidades: "See features",
+    entrar: "Already a user? Sign in at facturia.xyz",
+    altPanel: "FacturIA home panel with documents to review, the month's summary and alerts (screen in Spanish)",
+    altMovil: "Invoice review on a phone, with a warning that the total doesn't add up (screen in Spanish)",
   },
 }
 
@@ -48,17 +58,29 @@ export default function FacturiaHero({ lang = "es" }: { lang?: Lang }) {
         <div className="grid items-center gap-12 lg:grid-cols-2">
           {/* Columna texto */}
           <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
-            <span className="mb-6 inline-flex items-center gap-2 rounded-full border border-facturia/30 bg-facturia/10 px-4 py-1.5 text-xs font-semibold text-facturia">
-              <ScanLineIcon className="size-3.5" />
-              {t.pastilla}
-            </span>
+            <div className="mb-6 flex items-center gap-3">
+              {/* El icono trae mucho margen: se amplía dentro del recuadro. */}
+              <span className="size-14 shrink-0 overflow-hidden rounded-2xl border border-facturia/30 shadow-lg shadow-facturia/20">
+                <Image
+                  src="/img/facturia/icono.png"
+                  alt=""
+                  width={112}
+                  height={112}
+                  className="size-full scale-150 object-cover"
+                />
+              </span>
+              <span className="inline-flex items-center gap-2 rounded-full border border-facturia/30 bg-facturia/10 px-4 py-1.5 text-xs font-semibold text-facturia">
+                <ScanLineIcon className="size-3.5" />
+                {t.pastilla}
+              </span>
+            </div>
 
             <h1 className="text-4xl font-semibold leading-[1.1] tracking-tight md:text-5xl lg:text-6xl">
               {t.titulo[0]}
+              <br />{" "}
               <span className="bg-linear-to-r from-facturia to-facturia-dark bg-clip-text text-transparent">
                 {t.titulo[1]}
               </span>
-              <br /> {t.titulo[2]}
             </h1>
 
             <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground">
@@ -84,30 +106,41 @@ export default function FacturiaHero({ lang = "es" }: { lang?: Lang }) {
                 <Link href="#funcionalidades">{t.funcionalidades}</Link>
               </Button>
             </div>
+
+            <a
+              href="https://facturia.xyz"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-5 inline-flex items-center gap-1.5 text-sm text-facturia underline-offset-4 hover:underline"
+            >
+              {t.entrar}
+              <ExternalLinkIcon className="size-3.5" />
+            </a>
           </div>
 
-          {/* Columna imagen del logo */}
-          <div className="flex justify-center lg:justify-end">
-            <LogoHero />
+          {/* Columna de capturas: panel y, en escritorio, el móvil encima */}
+          <div className="relative w-full lg:pb-14">
+            <div className="overflow-hidden rounded-2xl border border-white/10 bg-facturia-card shadow-2xl shadow-facturia/10">
+              <div className="relative aspect-16/10">
+                <Image
+                  src="/img/facturia/dashboard.png"
+                  alt={t.altPanel}
+                  fill
+                  preload
+                  sizes="(min-width: 1152px) 35rem, (min-width: 1024px) 50vw, 100vw"
+                  className="object-cover object-top"
+                />
+              </div>
+            </div>
+            <MarcoTelefono
+              src="/img/facturia/movil-revision.png"
+              alt={t.altMovil}
+              sizes="10rem"
+              className="absolute -right-2 bottom-0 hidden w-36 lg:block xl:-right-6 xl:w-40"
+            />
           </div>
         </div>
       </div>
     </section>
-  )
-}
-
-function LogoHero() {
-  return (
-    <div className="group w-full max-w-48 md:max-w-64 lg:max-w-sm overflow-hidden rounded-3xl border border-white/10 bg-facturia-card shadow-2xl shadow-black/60 transition-shadow duration-500 hover:border-facturia/40 hover:shadow-facturia/50">
-      <Image
-        src="/img/facturia/logo-grande.png"
-        alt="FacturIA"
-        width={500}
-        height={500}
-        priority
-        sizes="(max-width: 1024px) 100vw, 36rem"
-        className="h-auto w-full transition-transform duration-500 ease-out group-hover:scale-105"
-      />
-    </div>
   )
 }

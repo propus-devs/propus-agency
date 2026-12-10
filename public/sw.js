@@ -6,10 +6,11 @@
  *  - Resto de GET: network con fallback a caché.
  */
 
-// v4: el alta de clientes (/alta) queda fuera de la caché. v3: llega la versión
+// v5: los vídeos van directos a la red (se piden por trozos y la caché no admite
+// respuestas parciales). v4: el alta de clientes (/alta) queda fuera de la caché. v3: llega la versión
 // en inglés (/en); al subir la versión, el navegador borra las cachés anteriores
 // (ver "activate"). v2: el admin y la API quedan fuera de la caché.
-const VERSION = "v4"
+const VERSION = "v5"
 const PRECACHE = `propus-precache-${VERSION}`
 const RUNTIME = `propus-runtime-${VERSION}`
 
@@ -80,6 +81,9 @@ self.addEventListener("fetch", (event) => {
   const p = url.pathname
   if (p === "/admin" || p.startsWith("/admin/") || p === "/api" || p.startsWith("/api/")) return
   if (p === "/alta" || p.startsWith("/alta/")) return
+
+  // Vídeo: lo gestiona el navegador.
+  if (request.destination === "video" || request.headers.has("range")) return
 
   // 1) Navegación (documentos HTML): network-first.
   if (request.mode === "navigate") {

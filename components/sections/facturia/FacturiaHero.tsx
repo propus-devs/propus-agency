@@ -3,7 +3,7 @@ import Image from "next/image"
 import { ArrowRightIcon, ExternalLinkIcon, ScanLineIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { TiltCtaButton } from "@/components/ui/tilt-cta-button"
-import MarcoTelefono from "@/components/sections/facturia/MarcoTelefono"
+import VideoTelefono from "@/components/sections/facturia/VideoTelefono"
 import type { Lang } from "@/lib/i18n/idiomas"
 
 interface Textos {
@@ -13,8 +13,11 @@ interface Textos {
   descripcion: string
   demo: string
   funcionalidades: string
-  altPanel: string
-  altMovil: string
+  video: {
+    descripcion: string
+    reproducir: string
+    pausar: string
+  }
   entrar: string
 }
 
@@ -27,8 +30,11 @@ const textos: Record<Lang, Textos> = {
     demo: "Solicita una demo",
     funcionalidades: "Ver funcionalidades",
     entrar: "¿Ya la usas? Entra en facturia.xyz",
-    altPanel: "Panel de inicio de FacturIA con los documentos por revisar, el resumen del mes y los avisos",
-    altMovil: "Revisión de una factura en el móvil, con un aviso de que el total no cuadra",
+    video: {
+      descripcion: "Vídeo de FacturIA en el móvil: del resumen del mes a la revisión y aprobación de una factura",
+      reproducir: "Reproducir el vídeo",
+      pausar: "Pausar el vídeo",
+    },
   },
   en: {
     pastilla: "Smart invoice management",
@@ -38,8 +44,11 @@ const textos: Record<Lang, Textos> = {
     demo: "Request a demo",
     funcionalidades: "See features",
     entrar: "Already a user? Sign in at facturia.xyz",
-    altPanel: "FacturIA home panel with documents to review, the month's summary and alerts (screen in Spanish)",
-    altMovil: "Invoice review on a phone, with a warning that the total doesn't add up (screen in Spanish)",
+    video: {
+      descripcion: "FacturIA on a phone: from the month's summary to reviewing and approving an invoice (app in Spanish)",
+      reproducir: "Play the video",
+      pausar: "Pause the video",
+    },
   },
 }
 
@@ -118,27 +127,14 @@ export default function FacturiaHero({ lang = "es" }: { lang?: Lang }) {
             </a>
           </div>
 
-          {/* Columna de capturas: panel y, en escritorio, el móvil encima */}
-          <div className="relative w-full lg:pb-14">
-            <div className="overflow-hidden rounded-2xl border border-white/10 bg-facturia-card shadow-2xl shadow-facturia/10">
-              <div className="relative aspect-16/10">
-                <Image
-                  src="/img/facturia/dashboard.png"
-                  alt={t.altPanel}
-                  fill
-                  preload
-                  sizes="(min-width: 1152px) 35rem, (min-width: 1024px) 50vw, 100vw"
-                  className="object-cover object-top"
-                />
-              </div>
-            </div>
-            <MarcoTelefono
-              src="/img/facturia/movil-revision.png"
-              alt={t.altMovil}
-              sizes="10rem"
-              className="absolute -right-2 bottom-0 hidden w-36 lg:block xl:-right-6 xl:w-40"
-            />
-          </div>
+          {/* Columna del vídeo: FacturIA funcionando en el móvil */}
+          <VideoTelefono
+            src="/video/facturia-flujo-movil-web.mp4"
+            poster="/img/facturia/video-movil-portada.jpg"
+            descripcion={t.video.descripcion}
+            etiquetas={t.video}
+            className="mx-auto w-full max-w-64 lg:max-w-72"
+          />
         </div>
       </div>
     </section>

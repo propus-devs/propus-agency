@@ -173,13 +173,6 @@ function Figura({
     <figure
       className={`overflow-hidden rounded-2xl border border-white/8 bg-facturia-card/60 backdrop-blur-sm transition-all duration-500 ease-out hover:border-facturia/40 hover:shadow-xl hover:shadow-facturia/5 ${className}`}
     >
-      {/* Barra del navegador */}
-      <div className="flex items-center gap-1.5 border-b border-white/8 bg-facturia-bg px-4 py-3" aria-hidden>
-        <span className="size-3 rounded-full bg-[#ff5f57]" />
-        <span className="size-3 rounded-full bg-[#febc2e]" />
-        <span className="size-3 rounded-full bg-[#28c840]" />
-      </div>
-
       <div className="relative aspect-16/10 bg-facturia-bg">
         <Image src={`/img/facturia/${nombre}.png`} alt={alt} fill sizes={sizes} className="object-cover object-top" />
       </div>

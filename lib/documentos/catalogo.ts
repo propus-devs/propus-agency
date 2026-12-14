@@ -11,7 +11,15 @@
  * Importa con extensión `.ts` para poder probarse con `node --test`.
  */
 import { PLANES } from "../autoclinic-pricing.ts"
+import { MAX_PARTIDAS, MAX_PRECIO_CENT } from "./modelo.ts"
 import type { Contenido, Partida, Servicio, TipoDocumento } from "./modelo.ts"
+
+/**
+ * Qué papel juega una tarifa al elegir un plan antes de crear el documento: el alta (pago único),
+ * la cuota (mensual o anual) o un extra suelto. Se elige uno de cada papel, sin atar el alta a la
+ * cuota: así se pueden mezclar (alta de un plan con la cuota de otro) para dar flexibilidad.
+ */
+export type GrupoTarifa = "alta" | "cuota" | "extra"
 
 export type Tarifa = {
   id: string
@@ -19,12 +27,24 @@ export type Tarifa = {
   /** El texto con que se elige en el editor. */
   nombre: string
   partida: Partida
+  /** Solo las tarifas con grupo salen en el selector de plan de «Nuevo documento». */
+  grupo?: GrupoTarifa
 }
 
 const euros = (e: number) => Math.round(e * 100)
 
 /*
- * RuralProp (decidido el 25-nov, ver la memoria del generador):
+ * RuralProp tiene dos planes. Se puede elegir el alta de uno y la cuota del otro (ver `partidasDePlan`).
+ *
+ * PLAN A «Gestión» (14-dic), para quien ya tiene web (se conserva la suya o se recrea): panel de gestión.
+ *  - alta 250 € (1 alojamiento) / 350 € (2 a 5) / desde 450 € (más de 5: se edita);
+ *  - cuota 29 € (1) / 39 € (2 o 3) / 49 € (4 o 5) / desde 59 € (más de 5) al mes, o 10 meses al año
+ *    si paga el año por adelantado (dos meses gratis);
+ *  - alta con recreación de la web actual: 250 € de entrada, pero es un precio blando que se edita;
+ *  - extras: bono de 3 h de desarrollo a medida (100 €) y hora suelta (40 €).
+ *  - No se ofrece el channel manager (aún no existe), como dice la cabecera de este archivo.
+ *
+ * PLAN B, el servicio completo con web nueva (decidido el 25-nov, ver la memoria del generador):
  *  - alta 775 € (1 alojamiento) / 850 € (2 a 5) / desde 925 € (más de 5: se edita);
  *  - Básico 10 €/mes; Pro 18,75 €/mes o 15,50 €/mes pagando el año;
  *  - SES.Hospedajes incluido en el Pro y aparte en el Básico (15 €/mes);
@@ -35,25 +55,29 @@ const RURALPROP: Tarifa[] = [
   {
     id: "rp-alta-1",
     servicio: "ruralprop",
-    nombre: "Alta · 1 alojamiento (775 €)",
+    grupo: "alta",
+    nombre: "Plan B · Alta · 1 alojamiento (775 €)",
     partida: { concepto: "Alta del sitio web con reservas (1 alojamiento)", cantidad: 1, precioCent: euros(775), periodicidad: "unico" },
   },
   {
     id: "rp-alta-2-5",
     servicio: "ruralprop",
-    nombre: "Alta · de 2 a 5 alojamientos (850 €)",
+    grupo: "alta",
+    nombre: "Plan B · Alta · de 2 a 5 alojamientos (850 €)",
     partida: { concepto: "Alta del sitio web con reservas (de 2 a 5 alojamientos)", cantidad: 1, precioCent: euros(850), periodicidad: "unico" },
   },
   {
     id: "rp-alta-6",
     servicio: "ruralprop",
-    nombre: "Alta · más de 5 alojamientos (desde 925 €, edítalo)",
+    grupo: "alta",
+    nombre: "Plan B · Alta · más de 5 alojamientos (desde 925 €, edítalo)",
     partida: { concepto: "Alta del sitio web con reservas (más de 5 alojamientos)", cantidad: 1, precioCent: euros(925), periodicidad: "unico" },
   },
   {
     id: "rp-basico",
     servicio: "ruralprop",
-    nombre: "Plan Básico (10 € al mes)",
+    grupo: "cuota",
+    nombre: "Plan B · Cuota Básico (10 € al mes)",
     partida: {
       concepto: "Plan Básico: alojamiento, mantenimiento y servicios mensuales (Anexo IV)",
       cantidad: 1,
@@ -65,7 +89,8 @@ const RURALPROP: Tarifa[] = [
   {
     id: "rp-pro",
     servicio: "ruralprop",
-    nombre: "Plan Pro, pago mensual (18,75 € al mes)",
+    grupo: "cuota",
+    nombre: "Plan B · Cuota Pro, pago mensual (18,75 € al mes)",
     partida: {
       concepto: "Plan Pro: alojamiento, mantenimiento y servicios mensuales (Anexo IV)",
       cantidad: 1,
@@ -77,7 +102,8 @@ const RURALPROP: Tarifa[] = [
   {
     id: "rp-pro-anual",
     servicio: "ruralprop",
-    nombre: "Plan Pro, pago anual (15,50 € al mes = 186 € al año)",
+    grupo: "cuota",
+    nombre: "Plan B · Cuota Pro, pago anual (15,50 € al mes = 186 € al año)",
     partida: {
       concepto: "Plan Pro, pago anual por adelantado (equivale a 15,50 € al mes; Anexo IV)",
       cantidad: 1,
@@ -89,13 +115,114 @@ const RURALPROP: Tarifa[] = [
   {
     id: "rp-ses",
     servicio: "ruralprop",
-    nombre: "SES.Hospedajes para el plan Básico (15 € al mes)",
+    grupo: "extra",
+    nombre: "Plan B · SES.Hospedajes para el plan Básico (15 € al mes)",
     partida: {
       concepto: "Alta masiva de viajeros (SES.Hospedajes) con correos automáticos",
       cantidad: 1,
       precioCent: euros(15),
       periodicidad: "mensual",
     },
+  },
+
+  // ── Plan A «Gestión»: panel de gestión para quien ya tiene web ──────────
+  {
+    id: "rp-a-alta-1",
+    servicio: "ruralprop",
+    grupo: "alta",
+    nombre: "Plan A · Alta · 1 alojamiento (250 €)",
+    partida: { concepto: "Alta del panel de gestión de reservas RuralProp (1 alojamiento)", cantidad: 1, precioCent: euros(250), periodicidad: "unico" },
+  },
+  {
+    id: "rp-a-alta-2-5",
+    servicio: "ruralprop",
+    grupo: "alta",
+    nombre: "Plan A · Alta · de 2 a 5 alojamientos (350 €)",
+    partida: { concepto: "Alta del panel de gestión de reservas RuralProp (de 2 a 5 alojamientos)", cantidad: 1, precioCent: euros(350), periodicidad: "unico" },
+  },
+  {
+    id: "rp-a-alta-6",
+    servicio: "ruralprop",
+    grupo: "alta",
+    nombre: "Plan A · Alta · más de 5 alojamientos (desde 450 €, edítalo)",
+    partida: { concepto: "Alta del panel de gestión de reservas RuralProp (más de 5 alojamientos)", cantidad: 1, precioCent: euros(450), periodicidad: "unico" },
+  },
+  {
+    id: "rp-a-alta-web",
+    servicio: "ruralprop",
+    grupo: "alta",
+    nombre: "Plan A · Alta + recreación de su web actual (250 €, precio flexible)",
+    partida: { concepto: "Alta del panel de gestión de reservas RuralProp y recreación de la web actual del cliente", cantidad: 1, precioCent: euros(250), periodicidad: "unico" },
+  },
+  {
+    id: "rp-a-cuota-1",
+    servicio: "ruralprop",
+    grupo: "cuota",
+    nombre: "Plan A · Cuota · 1 alojamiento (29 € al mes)",
+    partida: { concepto: "Cuota mensual del panel de gestión RuralProp (1 alojamiento): alojamiento, mantenimiento y soporte", cantidad: 1, precioCent: euros(29), periodicidad: "mensual" },
+  },
+  {
+    id: "rp-a-cuota-2-3",
+    servicio: "ruralprop",
+    grupo: "cuota",
+    nombre: "Plan A · Cuota · 2 o 3 alojamientos (39 € al mes)",
+    partida: { concepto: "Cuota mensual del panel de gestión RuralProp (2 o 3 alojamientos): alojamiento, mantenimiento y soporte", cantidad: 1, precioCent: euros(39), periodicidad: "mensual" },
+  },
+  {
+    id: "rp-a-cuota-4-5",
+    servicio: "ruralprop",
+    grupo: "cuota",
+    nombre: "Plan A · Cuota · 4 o 5 alojamientos (49 € al mes)",
+    partida: { concepto: "Cuota mensual del panel de gestión RuralProp (4 o 5 alojamientos): alojamiento, mantenimiento y soporte", cantidad: 1, precioCent: euros(49), periodicidad: "mensual" },
+  },
+  {
+    id: "rp-a-cuota-6",
+    servicio: "ruralprop",
+    grupo: "cuota",
+    nombre: "Plan A · Cuota · más de 5 alojamientos (desde 59 € al mes, edítalo)",
+    partida: { concepto: "Cuota mensual del panel de gestión RuralProp (más de 5 alojamientos): alojamiento, mantenimiento y soporte", cantidad: 1, precioCent: euros(59), periodicidad: "mensual" },
+  },
+  {
+    id: "rp-a-anual-1",
+    servicio: "ruralprop",
+    grupo: "cuota",
+    nombre: "Plan A · Cuota anual · 1 alojamiento (290 € al año = 10 meses)",
+    partida: { concepto: "Cuota anual por adelantado del panel de gestión RuralProp (1 alojamiento; equivale a 10 meses de 29 €)", cantidad: 1, precioCent: euros(29 * 10), periodicidad: "anual" },
+  },
+  {
+    id: "rp-a-anual-2-3",
+    servicio: "ruralprop",
+    grupo: "cuota",
+    nombre: "Plan A · Cuota anual · 2 o 3 alojamientos (390 € al año = 10 meses)",
+    partida: { concepto: "Cuota anual por adelantado del panel de gestión RuralProp (2 o 3 alojamientos; equivale a 10 meses de 39 €)", cantidad: 1, precioCent: euros(39 * 10), periodicidad: "anual" },
+  },
+  {
+    id: "rp-a-anual-4-5",
+    servicio: "ruralprop",
+    grupo: "cuota",
+    nombre: "Plan A · Cuota anual · 4 o 5 alojamientos (490 € al año = 10 meses)",
+    partida: { concepto: "Cuota anual por adelantado del panel de gestión RuralProp (4 o 5 alojamientos; equivale a 10 meses de 49 €)", cantidad: 1, precioCent: euros(49 * 10), periodicidad: "anual" },
+  },
+  {
+    id: "rp-a-anual-6",
+    servicio: "ruralprop",
+    grupo: "cuota",
+    nombre: "Plan A · Cuota anual · más de 5 alojamientos (desde 590 € al año, edítalo)",
+    partida: { concepto: "Cuota anual por adelantado del panel de gestión RuralProp (más de 5 alojamientos; equivale a 10 meses de 59 €)", cantidad: 1, precioCent: euros(59 * 10), periodicidad: "anual" },
+  },
+  {
+    id: "rp-a-bono-3h",
+    servicio: "ruralprop",
+    grupo: "extra",
+    nombre: "Extra · Bono de 3 horas de desarrollo a medida (100 €)",
+    partida: { concepto: "Bono de 3 horas de desarrollo a medida (la hora suelta son 40 €)", cantidad: 1, precioCent: euros(100), periodicidad: "unico" },
+  },
+  {
+    id: "rp-a-hora",
+    servicio: "ruralprop",
+    grupo: "extra",
+    nombre: "Extra · Hora de desarrollo a medida (40 €, cambia la cantidad)",
+    partida: { concepto: "Hora de desarrollo a medida", cantidad: 1, precioCent: euros(40), periodicidad: "unico" },
   },
 ]
 
@@ -194,6 +321,64 @@ const partidaDe = (id: string): Partida => {
   return { ...t.partida }
 }
 
+// ── Elegir el plan antes de crear el documento ─────────────────────────────
+
+/** Lo que se elige en «Nuevo documento» (RuralProp): una tarifa de alta, una de cuota y los extras que haga falta. */
+export type EleccionPlan = {
+  alta?: string
+  cuota?: string
+  extras?: string[]
+  /** Si se da, sustituye el precio de lista del alta (céntimos): para el cliente al que se le hace un precio. */
+  precioAltaCent?: number
+  /** Ídem para la cuota. */
+  precioCuotaCent?: number
+}
+
+/** Códigos de error (con su texto en `lib/admin/mensajes.ts`). */
+export type ErrorPlan = "plan-tarifa" | "plan-precio" | "plan-precio-sin-tarifa" | "plan-demasiadas"
+
+export type ResultadoPlan = { ok: true; partidas: Partida[] } | { ok: false; error: ErrorPlan }
+
+/** Una tarifa de RuralProp con el grupo que toca, o null si el id no existe o es de otro papel. */
+function tarifaElegida(id: string | undefined, grupo: GrupoTarifa): Tarifa | null {
+  if (!id) return null
+  const t = TARIFAS.find((x) => x.id === id)
+  return t && t.servicio === "ruralprop" && t.grupo === grupo ? t : null
+}
+
+const precioValido = (cent: number) => Number.isInteger(cent) && cent > 0 && cent <= MAX_PRECIO_CENT
+
+/**
+ * Las partidas de lo elegido, en el orden en que se leen: alta, cuota y extras. El alta y la cuota se
+ * eligen por separado (no hay «paquetes»), así que se pueden mezclar planes: el alta del A con la cuota
+ * del B, un alta sin cuota, etc. Todo sigue siendo editable después en el documento.
+ * Sin elegir nada devuelve una lista vacía (el documento nace como hasta ahora).
+ */
+export function partidasDePlan(e: EleccionPlan): ResultadoPlan {
+  const altaId = e.alta?.trim() || undefined
+  const cuotaId = e.cuota?.trim() || undefined
+  const alta = tarifaElegida(altaId, "alta")
+  const cuota = tarifaElegida(cuotaId, "cuota")
+  if ((altaId && !alta) || (cuotaId && !cuota)) return { ok: false, error: "plan-tarifa" }
+  const extras: Tarifa[] = []
+  for (const id of e.extras ?? []) {
+    const t = tarifaElegida(id, "extra")
+    if (!t) return { ok: false, error: "plan-tarifa" }
+    if (!extras.includes(t)) extras.push(t)
+  }
+  if (e.precioAltaCent !== undefined && !alta) return { ok: false, error: "plan-precio-sin-tarifa" }
+  if (e.precioCuotaCent !== undefined && !cuota) return { ok: false, error: "plan-precio-sin-tarifa" }
+  for (const p of [e.precioAltaCent, e.precioCuotaCent]) {
+    if (p !== undefined && !precioValido(p)) return { ok: false, error: "plan-precio" }
+  }
+  const partidas: Partida[] = []
+  if (alta) partidas.push({ ...alta.partida, precioCent: e.precioAltaCent ?? alta.partida.precioCent })
+  if (cuota) partidas.push({ ...cuota.partida, precioCent: e.precioCuotaCent ?? cuota.partida.precioCent })
+  for (const t of extras) partidas.push({ ...t.partida })
+  if (partidas.length > MAX_PARTIDAS) return { ok: false, error: "plan-demasiadas" }
+  return { ok: true, partidas }
+}
+
 export const PLANTILLAS_SERIE: PlantillaSerie[] = [
   {
     id: "ruralprop-contrato",
@@ -210,13 +395,26 @@ export const PLANTILLAS_SERIE: PlantillaSerie[] = [
   },
   {
     id: "ruralprop-presupuesto",
-    nombre: "RuralProp · presupuesto (alta + plan Básico)",
+    nombre: "RuralProp · presupuesto Plan B (alta + plan Básico)",
     tipo: "presupuesto",
     servicio: "ruralprop",
     codigos: [],
     contenido: {
       variables: {},
       partidas: [partidaDe("rp-alta-1"), partidaDe("rp-basico")],
+      notas: "",
+      ivaPct: 21,
+    },
+  },
+  {
+    id: "ruralprop-presupuesto-a",
+    nombre: "RuralProp · presupuesto Plan A (alta + cuota, 1 alojamiento)",
+    tipo: "presupuesto",
+    servicio: "ruralprop",
+    codigos: [],
+    contenido: {
+      variables: {},
+      partidas: [partidaDe("rp-a-alta-1"), partidaDe("rp-a-cuota-1")],
       notas: "",
       ivaPct: 21,
     },

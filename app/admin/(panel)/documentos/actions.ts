@@ -6,7 +6,7 @@ import { guardarArchivo } from "@/lib/archivos/repo"
 import { obtenerCliente } from "@/lib/clientes/repo"
 import { leerAutor } from "@/lib/clientes/validacion"
 import { ofrecibles } from "@/lib/clausulas/repo"
-import { plantillaSerie } from "@/lib/documentos/catalogo"
+import { partidasDePlan, plantillaSerie } from "@/lib/documentos/catalogo"
 import type { EstadoEditor } from "@/lib/documentos/estado"
 import { leerContenido, montarDocumento } from "@/lib/documentos/montaje"
 import type { RespuestaIA } from "@/lib/ia/estado"
@@ -27,6 +27,7 @@ import {
   esEstado,
   esServicio,
   esTipo,
+  eurosACentimos,
   sumarAFecha,
   type ClausulaElegida,
 } from "@/lib/documentos/modelo"
@@ -90,6 +91,27 @@ export async function crearDocumentoAccion(datos: FormData): Promise<void> {
     tipo = serieElegida.tipo
     servicio = serieElegida.servicio
   }
+
+  // Plan de RuralProp elegido a mano: un alta, una cuota y extras, mezclables entre planes, con un
+  // precio propio opcional para el alta y la cuota (el precio de lista no es rígido). Si se elige
+  // algo, el documento es de RuralProp y estas partidas mandan sobre las de la plantilla.
+  const importe = (campo: string): number | null | undefined => {
+    const texto = leer(campo)
+    return texto === "" ? undefined : eurosACentimos(texto)
+  }
+  const precioAlta = importe("rp_alta_precio")
+  const precioCuota = importe("rp_cuota_precio")
+  if (precioAlta === null || precioCuota === null) redirect(conError("plan-precio"))
+  const plan = partidasDePlan({
+    alta: leer("rp_alta"),
+    cuota: leer("rp_cuota"),
+    extras: datos.getAll("rp_extra").filter((x): x is string => typeof x === "string" && x !== ""),
+    precioAltaCent: precioAlta,
+    precioCuotaCent: precioCuota,
+  })
+  if (!plan.ok) redirect(conError(plan.error))
+  if (plan.partidas.length > 0) servicio = "ruralprop"
+
   if (!esUuid(clienteId) || !esTipo(tipo) || !esServicio(servicio)) redirect(conError("doc-datos"))
   const autor = leerAutor(leer("hecho_por"))
   if (!autor) redirect(conError("hecho-por"))
@@ -121,6 +143,8 @@ export async function crearDocumentoAccion(datos: FormData): Promise<void> {
         return c ? [{ id: c.id, codigo: c.codigo, version: c.version }] : []
       })
     }
+    // El plan elegido a mano manda sobre las partidas de la plantilla; el resto de la plantilla (variables, IVA) se queda.
+    if (plan.partidas.length > 0) inicial = { ...(inicial ?? {}), partidas: plan.partidas }
     const hoy = claveDiaMadrid(new Date())
     resultado = await crearDocumento(
       { clienteId, tipo, servicio, titulo, clausulas, hoy, anio: Number(hoy.slice(0, 4)), inicial },

@@ -15,7 +15,7 @@ import {
   SERVICIOS,
   TIPOS_DOCUMENTO,
 } from "@/lib/documentos/modelo"
-import { PLANTILLAS_SERIE } from "@/lib/documentos/catalogo"
+import { PLANTILLAS_SERIE, tarifasDe } from "@/lib/documentos/catalogo"
 import { listarPlantillas } from "@/lib/documentos/repo"
 import { esUuid } from "@/lib/reservas/validacion"
 import { crearDocumentoAccion } from "../actions"
@@ -38,6 +38,7 @@ export default async function PaginaNuevoDocumento({
 
   const [clientes, plantillas] = await Promise.all([listarClientes(), listarPlantillas()])
   const preseleccionado = esUuid(cliente ?? "") ? cliente : undefined
+  const tarifasRuralProp = tarifasDe("ruralprop")
 
   return (
     <Pagina
@@ -141,6 +142,81 @@ export default async function PaginaNuevoDocumento({
               servicio (mandan sobre lo elegido arriba); las tuyas se guardan desde cualquier documento.
             </p>
           </div>
+
+          <fieldset className="space-y-4 rounded-lg border border-border/60 p-4">
+            <legend className="px-1 text-sm font-medium">Plan de RuralProp (opcional)</legend>
+            <p className={claseAyuda}>
+              Elige el alta y la cuota por separado: pueden ser de planes distintos, o llevar solo una de las dos. Si
+              eliges algo, el documento pasa a ser de RuralProp y estas partidas sustituyen a las de la plantilla. El
+              precio propio sustituye al de lista (para un cliente al que se le hace un precio). Después se edita todo
+              en el documento.
+            </p>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <label htmlFor="rp_alta" className={claseEtiquetaBloque}>
+                  Alta (pago único)
+                </label>
+                <select id="rp_alta" name="rp_alta" defaultValue="" className={claseSelect}>
+                  <option value="">Sin alta</option>
+                  {tarifasRuralProp
+                    .filter((t) => t.grupo === "alta")
+                    .map((t) => (
+                      <option key={t.id} value={t.id}>
+                        {t.nombre}
+                      </option>
+                    ))}
+                </select>
+                <Input
+                  id="rp_alta_precio"
+                  name="rp_alta_precio"
+                  inputMode="decimal"
+                  maxLength={12}
+                  aria-label="Precio propio del alta, en euros (opcional)"
+                  placeholder="Precio propio del alta en € (opcional)"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <label htmlFor="rp_cuota" className={claseEtiquetaBloque}>
+                  Cuota (mensual o anual)
+                </label>
+                <select id="rp_cuota" name="rp_cuota" defaultValue="" className={claseSelect}>
+                  <option value="">Sin cuota</option>
+                  {tarifasRuralProp
+                    .filter((t) => t.grupo === "cuota")
+                    .map((t) => (
+                      <option key={t.id} value={t.id}>
+                        {t.nombre}
+                      </option>
+                    ))}
+                </select>
+                <Input
+                  id="rp_cuota_precio"
+                  name="rp_cuota_precio"
+                  inputMode="decimal"
+                  maxLength={12}
+                  aria-label="Precio propio de la cuota, en euros (opcional)"
+                  placeholder="Precio propio de la cuota en € (opcional)"
+                />
+              </div>
+            </div>
+            <div className="space-y-2">
+              <p className={claseEtiquetaBloque}>Extras</p>
+              {tarifasRuralProp
+                .filter((t) => t.grupo === "extra")
+                .map((t) => (
+                  <label key={t.id} htmlFor={`rp_extra_${t.id}`} className="flex items-center gap-2 text-sm">
+                    <input
+                      id={`rp_extra_${t.id}`}
+                      type="checkbox"
+                      name="rp_extra"
+                      value={t.id}
+                      className="size-4 accent-primary"
+                    />
+                    {t.nombre}
+                  </label>
+                ))}
+            </div>
+          </fieldset>
 
           <div className="space-y-1.5">
             <label htmlFor="titulo" className={claseEtiquetaBloque}>

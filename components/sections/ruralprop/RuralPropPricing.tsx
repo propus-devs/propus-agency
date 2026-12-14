@@ -25,8 +25,10 @@ interface Textos {
 // Precios dados por el usuario el 2026-11-10; el 2026-11-14 fijó el de 1
 // alojamiento en 775 € (antes 750–800 €) y el de más de 5 en «desde 925 €»
 // (antes 900–950 €). El alta va sin IVA; en la cuota
-// mensual NO se menciona el IVA (indicación expresa del usuario). La cuota
-// depende de los servicios contratados. No inventar condiciones nuevas aquí.
+// mensual NO se menciona el IVA (indicación expresa del usuario). El
+// 2026-12-14 la cuota pasó de «de 10 a 20 €» a «Desde 20 € al mes - Sin
+// comisiones por reserva»; el importe sigue dependiendo de los servicios
+// contratados. No inventar condiciones nuevas aquí.
 const textos: Record<Lang, Textos> = {
   es: {
     etiqueta: "Precios",
@@ -55,7 +57,7 @@ const textos: Record<Lang, Textos> = {
     ivaNoIncluido: "IVA no incluido",
     cuota: (
       <>
-        Cuota mensual: <em className="italic text-rural-honey">de 10 a 20 € al mes</em>
+        <em className="italic text-rural-honey">Desde 20 € al mes</em> - Sin comisiones por reserva
       </>
     ),
     cuotaDepende: "El importe depende de los servicios que contrates.",
@@ -89,7 +91,7 @@ const textos: Record<Lang, Textos> = {
     ivaNoIncluido: "VAT not included",
     cuota: (
       <>
-        Monthly fee: <em className="italic text-rural-honey">€10 to €20 a month</em>
+        <em className="italic text-rural-honey">From €20 a month</em> - No commission per booking
       </>
     ),
     cuotaDepende: "The amount depends on the services you choose.",

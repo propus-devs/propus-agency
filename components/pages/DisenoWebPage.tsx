@@ -16,6 +16,8 @@ interface Textos {
     { description: string; tags: string[] },
     { description: string; tags: string[] },
     { description: string; tags: string[] },
+    { description: string; tags: string[] },
+    { description: string; tags: string[] },
   ]
 }
 
@@ -52,6 +54,16 @@ const textos: Record<Lang, Textos> = {
           "Web para tienda local de chucherías, snacks y bebidas. Diseño moderno con animaciones y colores vibrantes, chatbot IA integrado, sección especial dedicada a eventos y formulario de encargos para Whatsapp.",
         tags: ["Astro", "Chatbot", "Animaciones", "Responsive"],
       },
+      {
+        description:
+          "Web para una casa cueva en Alcalá del Júcar, excavada en la roca y con garaje propio. La casa contada por estancias, galería, guías del pueblo y un calendario con el precio exacto de cada noche, con pago online y sincronización con Booking por iCal.",
+        tags: ["Astro", "Calendario de precios", "Pago online", "Español e inglés", "SEO & AEO"],
+      },
+      {
+        description:
+          "Web para nueve apartamentos rurales con terraza en las Lagunas de Ruidera. Calendario de disponibilidad y petición de reserva en la propia web, mapa de distancias a las lagunas, guía de dónde comer y las valoraciones de Google y Booking tal como se publican.",
+        tags: ["Astro", "Calendario", "Petición de reserva", "Español e inglés", "SEO & AEO"],
+      },
     ],
   },
   en: {
@@ -85,6 +97,16 @@ const textos: Record<Lang, Textos> = {
         description:
           "Website for a local sweet, snack and drinks shop. Modern design with animations and vibrant colors, a built-in AI chatbot, a special section dedicated to events and an order form for WhatsApp.",
         tags: ["Astro", "Chatbot", "Animations", "Responsive"],
+      },
+      {
+        description:
+          "Website for a cave house in Alcalá del Júcar, carved into the rock and with its own garage. The house told room by room, a gallery, guides to the town and a calendar with the exact price of each night, with online payment and synchronization with Booking via iCal.",
+        tags: ["Astro", "Price calendar", "Online payment", "Spanish and English", "SEO & AEO"],
+      },
+      {
+        description:
+          "Website for nine rural apartments with a terrace in the Lagunas de Ruidera. An availability calendar and booking requests on the website itself, a map of distances to the lagoons, a guide to where to eat and the Google and Booking ratings exactly as they are published.",
+        tags: ["Astro", "Calendar", "Booking requests", "Spanish and English", "SEO & AEO"],
       },
     ],
   },
@@ -128,6 +150,20 @@ const base: Omit<ShowcaseProject, "description" | "tags">[] = [
     url: "https://golosea.com",
     domain: "golosea.com",
     image: "/img/landings/golosea-hero2.png",
+  },
+  {
+    title: "Pepe el Tranquilo",
+    id: "pepe-el-tranquilo",
+    url: "https://pepeltranquilo.es",
+    domain: "pepeltranquilo.es",
+    image: "/img/landings/tranquilo-hero.png",
+  },
+  {
+    title: "Apartamentos Los Panchos",
+    id: "apartamentos-los-panchos",
+    url: "https://ruiderarural.com",
+    domain: "ruiderarural.com",
+    image: "/img/landings/panchos-hero.png",
   },
 ]
 

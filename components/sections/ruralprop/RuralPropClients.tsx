@@ -8,7 +8,8 @@ interface Textos {
   etiqueta: string
   titulo: ReactNode
   acuifero: { place: string; description: string }
-  tranquilo: { place: string; description: string; status: string }
+  tranquilo: { place: string; description: string }
+  panchos: { place: string; description: string }
 }
 
 const textos: Record<Lang, Textos> = {
@@ -28,7 +29,11 @@ const textos: Record<Lang, Textos> = {
       place: "Alcalá del Júcar",
       description:
         "Casa cueva con calendario con precio por noche, pago online con Stripe, sincronización con Booking por iCal (con paso a Channel Manager próximamente) y registro de viajeros para SES Hospedajes.",
-      status: "En desarrollo",
+    },
+    panchos: {
+      place: "Lagunas de Ruidera",
+      description:
+        "Nueve apartamentos con terraza a 400 metros de la Laguna del Rey, con calendario de disponibilidad y petición de reserva en la propia web, en español e inglés. Cada petición le llega al propietario, que la revisa y la confirma por escrito.",
     },
   },
   en: {
@@ -47,7 +52,11 @@ const textos: Record<Lang, Textos> = {
       place: "Alcalá del Júcar",
       description:
         "A cave house with a calendar with a price per night, online payment with Stripe, synchronization with Booking via iCal (with a move to Channel Manager coming soon) and guest registration for SES Hospedajes.",
-      status: "In development",
+    },
+    panchos: {
+      place: "Lagunas de Ruidera",
+      description:
+        "Nine apartments with a terrace 400 meters from the Laguna del Rey, with an availability calendar and booking requests on the website itself, in Spanish and English. Each request reaches the owner, who reviews it and confirms it in writing.",
     },
   },
 }
@@ -56,8 +65,9 @@ const textos: Record<Lang, Textos> = {
 export default function RuralPropClients({ lang = "es" }: { lang?: Lang }) {
   const t = textos[lang]
 
-  // El Tranquilo se nombra sin enlace: su web aún no está publicada con dominio.
-  // Cuando lo esté, añadir `url` y `domain`. Sin datos personales de propietarios.
+  // Un cliente aún sin web publicada se nombra sin `url` ni `domain` y, si hace
+  // falta, con un `status` (sello inclinado, p. ej. «En desarrollo»).
+  // Sin datos personales de propietarios.
   const clients = [
     {
       name: "Cabañas El Acuífero",
@@ -69,13 +79,22 @@ export default function RuralPropClients({ lang = "es" }: { lang?: Lang }) {
       giro: "md:-rotate-1",
     },
     {
-      name: "El Tranquilo",
+      name: "Pepe el Tranquilo",
       place: t.tranquilo.place,
       description: t.tranquilo.description,
-      url: null,
-      domain: null,
-      status: t.tranquilo.status,
+      url: "https://pepeltranquilo.es",
+      domain: "pepeltranquilo.es",
+      status: null,
       giro: "md:rotate-1",
+    },
+    {
+      name: "Apartamentos Los Panchos",
+      place: t.panchos.place,
+      description: t.panchos.description,
+      url: "https://ruiderarural.com",
+      domain: "ruiderarural.com",
+      status: null,
+      giro: "md:-rotate-1",
     },
   ]
 
@@ -84,11 +103,12 @@ export default function RuralPropClients({ lang = "es" }: { lang?: Lang }) {
       <div className="mx-auto max-w-6xl">
         <RuralPropHeading eyebrow={t.etiqueta}>{t.titulo}</RuralPropHeading>
 
-        <div className="mx-auto grid max-w-4xl gap-8 md:grid-cols-2 md:gap-10">
+        {/* Dos columnas en tablet y tres en escritorio; la fila incompleta queda centrada. */}
+        <div className="mx-auto flex max-w-6xl flex-wrap justify-center gap-8 md:gap-10">
           {clients.map((client) => (
             <div
               key={client.name}
-              className={`relative flex flex-col gap-4 rounded-sm bg-rural-paper p-7 text-rural-ink shadow-[0_18px_40px_-18px_rgba(0,0,0,0.7)] transition-transform duration-300 ease-out md:hover:rotate-0 motion-reduce:transition-none ${client.giro}`}
+              className={`relative flex w-full flex-col gap-4 rounded-sm md:w-[calc(50%-1.25rem)] lg:w-[calc((100%-5rem)/3)] bg-rural-paper p-7 text-rural-ink shadow-[0_18px_40px_-18px_rgba(0,0,0,0.7)] transition-transform duration-300 ease-out md:hover:rotate-0 motion-reduce:transition-none ${client.giro}`}
             >
               {/* Borde de postal: filete interior discontinuo */}
               <span

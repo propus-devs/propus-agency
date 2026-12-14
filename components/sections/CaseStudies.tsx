@@ -150,6 +150,42 @@ const textos: Record<Lang, Textos> = {
         resultado:
           "Capta clientes en los días clave del calendario y luce como la mejor web de golosinas de la comarca.",
       },
+      {
+        id: "pepe-el-tranquilo",
+        sector: "Turismo rural · Pepe el Tranquilo",
+        nombre: "Pepe el Tranquilo",
+        rubro: "Turismo rural",
+        etiqueta: "Web + pago online",
+        resumen: "Casa cueva con calendario de precios, pago online y registro de viajeros.",
+        tags: ["Reservas", "Pago online", "SEO y AEO"],
+        imagen: "/img/landings/tranquilo-hero.png",
+        url: "pepeltranquilo.es",
+        ancla: "pepe-el-tranquilo",
+        problema:
+          "Una casa cueva en Alcalá del Júcar, rehabilitada tras más de 50 años en ruinas y muy bien valorada en Booking, pero sin web propia: quien la quería reservar dependía de un portal ajeno o del teléfono.",
+        solucion:
+          "Web propia que cuenta la casa por estancias, con galería, guías del pueblo y un calendario con el precio exacto de cada noche, sincronizado con Booking por iCal. Con pago online con Stripe, registro de viajeros para SES Hospedajes y SEO y AEO trabajados.",
+        resultado:
+          "El huésped ve el precio de sus fechas al momento y reserva directamente con el propietario, sin depender solo de Booking.",
+      },
+      {
+        id: "apartamentos-los-panchos",
+        sector: "Turismo rural · Apartamentos Los Panchos",
+        nombre: "Apartamentos Los Panchos",
+        rubro: "Turismo rural",
+        etiqueta: "Web + calendario",
+        resumen: "Nueve apartamentos con calendario y petición de reserva directa en la web.",
+        tags: ["Reservas", "Español e inglés", "SEO y AEO"],
+        imagen: "/img/landings/panchos-hero.png",
+        url: "ruiderarural.com",
+        ancla: "apartamentos-los-panchos",
+        problema:
+          "Nueve apartamentos con terraza en el Parque Natural de las Lagunas de Ruidera, con muy buenas valoraciones en Booking y en Google, pero sin una web propia donde enseñarlos y recibir las reservas directamente.",
+        solucion:
+          "Web propia en español e inglés con los apartamentos de uno y dos dormitorios, calendario de disponibilidad, petición de reserva en la propia web, distancias a las lagunas, guía de dónde comer y las opiniones de Google y Booking tal como se publican. Con SEO y AEO trabajados.",
+        resultado:
+          "Los viajeros ven la disponibilidad y piden su reserva directamente en la web; cada petición llega al propietario, que la revisa y la confirma por escrito.",
+      },
     ],
   },
   en: {
@@ -258,6 +294,42 @@ const textos: Record<Lang, Textos> = {
           "We turned it into a powerful landing page with an AI agent, a candy-cone booking form for birthdays, a holidays section and a public visit counter.",
         resultado:
           "It wins customers on the key dates of the calendar and looks like the best sweet-shop website in the area.",
+      },
+      {
+        id: "pepe-el-tranquilo",
+        sector: "Rural tourism · Pepe el Tranquilo",
+        nombre: "Pepe el Tranquilo",
+        rubro: "Rural tourism",
+        etiqueta: "Website + payments",
+        resumen: "A cave house with a price calendar, online payment and guest registration.",
+        tags: ["Bookings", "Online payment", "SEO & AEO"],
+        imagen: "/img/landings/tranquilo-hero.png",
+        url: "pepeltranquilo.es",
+        ancla: "pepe-el-tranquilo",
+        problema:
+          "A cave house in Alcalá del Júcar, restored after more than 50 years in ruins and highly rated on Booking, but with no website of its own: anyone who wanted to book it relied on a third-party portal or the phone.",
+        solucion:
+          "Its own website that tells the story of the house room by room, with a gallery, guides to the town and a calendar with the exact price of each night, synchronized with Booking via iCal. With online payment through Stripe, guest registration for SES Hospedajes and SEO and AEO done properly.",
+        resultado:
+          "Guests see the price for their dates instantly and book directly with the owner, without relying only on Booking.",
+      },
+      {
+        id: "apartamentos-los-panchos",
+        sector: "Rural tourism · Apartamentos Los Panchos",
+        nombre: "Apartamentos Los Panchos",
+        rubro: "Rural tourism",
+        etiqueta: "Website + calendar",
+        resumen: "Nine apartments with a calendar and direct booking requests on the website.",
+        tags: ["Bookings", "Spanish and English", "SEO & AEO"],
+        imagen: "/img/landings/panchos-hero.png",
+        url: "ruiderarural.com",
+        ancla: "apartamentos-los-panchos",
+        problema:
+          "Nine apartments with a terrace in the Lagunas de Ruidera Natural Park, with very good ratings on Booking and Google, but no website of their own to show them off and take bookings directly.",
+        solucion:
+          "Its own website in Spanish and English with the one- and two-bedroom apartments, an availability calendar, booking requests on the website itself, distances to the lagoons, a guide to where to eat and the Google and Booking reviews exactly as they are published. With SEO and AEO done properly.",
+        resultado:
+          "Travelers see availability and send their booking request directly on the website; each request reaches the owner, who reviews it and confirms it in writing.",
       },
     ],
   },

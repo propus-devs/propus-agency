@@ -39,9 +39,9 @@ const textos: Record<Lang, Textos> = {
     listaServicios: "Nuestros servicios",
     verFunciona: "Ver cómo funciona",
     hablaConNosotros: "Habla con nosotros",
-    autoclinic: "Agenda, recordatorios automáticos y CRM para clínicas de podología",
-    ruralprop: "Web con reservas online, SEO y panel de gestión para turismo rural",
-    facturia: "Gestión documental automática",
+    autoclinic: "CRM para clínicas de podología, agente de WhatsApp, agenda y recordatorios",
+    ruralprop: "Web para turismo rural con reservas online, SEO y panel de gestión",
+    facturia: "Gestión documental automática con OCR, archivo organizado y contabilidad centralizada",
   },
   en: {
     h1: "Software development and smart integrations",
@@ -52,9 +52,9 @@ const textos: Record<Lang, Textos> = {
     listaServicios: "Our services",
     verFunciona: "See how it works",
     hablaConNosotros: "Talk to us",
-    autoclinic: "Scheduling, automatic reminders and CRM for podiatry clinics",
-    ruralprop: "Website with online booking, SEO and a management panel for rural tourism",
-    facturia: "Automated document management",
+    autoclinic: "CRM for podiatry clinics, WhatsApp agent, scheduling and reminders",
+    ruralprop: "Website for rural tourism with online booking, SEO and a management panel",
+    facturia: "Automated document management with OCR, organised archive and centralised accounting",
   },
 }
 

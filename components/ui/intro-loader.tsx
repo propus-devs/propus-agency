@@ -2,7 +2,7 @@
 
 import Image from "next/image"
 import { useEffect, useRef, useState } from "react"
-import { introEstado, marcarEscena } from "@/lib/intro-loader"
+import { introEstado, marcarDescubierta, marcarEscena } from "@/lib/intro-loader"
 import type { Lang } from "@/lib/i18n/idiomas"
 
 const TEXTOS: Record<
@@ -196,6 +196,11 @@ export function IntroLoader({ lang = "es" }: { lang?: Lang }) {
       soltar()
     }
   }, [fase, t])
+
+  // En cuanto empieza a irse (o si no se muestra) el logo puede animarse.
+  useEffect(() => {
+    if (fase !== "cargando") marcarDescubierta()
+  }, [fase])
 
   useEffect(() => {
     if (fase !== "saliendo") return

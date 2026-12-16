@@ -22,3 +22,23 @@ export function marcarEscena() {
   introEstado.motor = true
   introEstado.escena = true
 }
+
+// La pantalla de carga ya se está yendo y la portada se ve: el logo espera a
+// esto para empezar su animación de entrada, que si no pasaría tapada.
+let descubierta = false
+const esperando = new Set<() => void>()
+
+export function marcarDescubierta() {
+  descubierta = true
+  esperando.forEach((aviso) => aviso())
+  esperando.clear()
+}
+
+/** Llama a `aviso` cuando la portada se vea (ya mismo si ya se ve). */
+export function alDescubrir(aviso: () => void) {
+  if (descubierta) aviso()
+  else esperando.add(aviso)
+  return () => {
+    esperando.delete(aviso)
+  }
+}

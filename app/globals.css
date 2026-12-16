@@ -640,6 +640,90 @@ html:has(.tema-claro) footer.isla-oscura {
   .intro-loader[data-fase="saliendo"] .intro-escena { transform: none; }
 }
 
+/* ── Cierre: nube de cristal oscuro (ui/fondo-nube.tsx) ───────────────
+   El mismo lenguaje que el fondo de la web (manchas suaves y grano), en tonos
+   profundos para que el texto claro resalte. Solo se mueven dos manchas, con
+   transform; el resto es fijo. Live.tsx las pausa fuera de pantalla. */
+.cta-nube {
+  position: absolute;
+  inset: 0;
+}
+.cta-nube svg {
+  overflow: visible;
+}
+/* Sombra difuminada y fija, para despegar la nube del fondo claro. Va en una
+   copia aparte: si el filtro estuviera sobre las manchas en movimiento habría
+   que recalcularlo en cada fotograma. */
+.cta-nube-sombra {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: translateY(1.25rem) scale(0.97);
+  fill: rgb(15 40 62 / 0.38);
+  filter: blur(1.5rem);
+}
+.cta-nube-recorte {
+  position: absolute;
+  inset: 0;
+  -webkit-mask: var(--nube) center / 100% 100% no-repeat;
+  mask: var(--nube) center / 100% 100% no-repeat;
+}
+.cta-nube-cristal {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: linear-gradient(135deg, #0a2b2c 0%, #0b1f36 52%, #0a2233 100%);
+}
+.cta-nube-mancha {
+  position: absolute;
+  width: max(58%, 24rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(var(--tinte) / var(--fuerza)), transparent);
+}
+.cta-nube-menta { --tinte: 0 168 132; --fuerza: 0.62; left: -14%; top: -12rem; }
+.cta-nube-cielo { --tinte: 0 112 196; --fuerza: 0.6; right: -14%; bottom: -13rem; }
+.cta-nube-hoja { --tinte: 76 140 20; --fuerza: 0.42; left: 16%; bottom: -17rem; }
+/* El cristal: reflejo arriba y un filo interior de luz. */
+.cta-nube-brillo {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 70% 30% at 38% 0%, rgb(255 255 255 / 0.16), transparent 100%),
+    linear-gradient(160deg, rgb(255 255 255 / 0.08), transparent 38%);
+}
+.cta-nube-canto {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: rgb(255 255 255 / 0.045);
+  stroke-linejoin: round;
+}
+.cta-nube-borde {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke-width: 1.5px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cta-nube-menta,
+  .cta-nube-cielo { will-change: transform; }
+  .cta-nube-menta { animation: cta-deriva-a 16s ease-in-out infinite alternate; }
+  .cta-nube-cielo { animation: cta-deriva-b 21s ease-in-out infinite alternate; }
+}
+@keyframes cta-deriva-a {
+  to { transform: translate(48%, 12%) scale(0.92); }
+}
+@keyframes cta-deriva-b {
+  to { transform: translate(-48%, -12%) scale(1.08); }
+}
+
 /* ── Movement: escenas en vivo ───────────────────────────────────────────
    Ilustraciones animadas que acompañan al texto de Movement.tsx (calendario,
    documentos y su cubo/moneda 3D). El chat va en JS (ChatScene.tsx).

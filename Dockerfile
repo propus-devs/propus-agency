@@ -1,5 +1,8 @@
 FROM node:22-alpine AS base
-RUN corepack enable
+# pnpm se descarga aquí una sola vez y lo heredan todas las etapas; sin esto cada
+# una lo baja de nuevo y un corte de red tira el despliegue. Misma versión que
+# "packageManager" en package.json.
+RUN corepack enable && corepack prepare pnpm@11.9.0 --activate
 
 # ── Dependencias ──────────────────────────────────────────────────────────────
 FROM base AS deps

@@ -1,7 +1,7 @@
 import Link from "next/link"
 import { TiltCtaButton } from "@/components/ui/tilt-cta-button"
 import { ArrowRightIcon, Mail, Phone } from "lucide-react"
-import FondoNube from "@/components/ui/fondo-nube"
+import FondoBurbujas from "@/components/ui/fondo-burbujas"
 import { contact } from "@/lib/site"
 import { ruta, type Lang } from "@/lib/i18n/idiomas"
 
@@ -14,16 +14,16 @@ interface Textos {
 
 const textos: Record<Lang, Textos> = {
   es: {
-    titulo: ["¿Listo para automatizar ", "tu negocio?"],
+    titulo: ["¿Listo para mejorar ", "tu negocio?"],
     descripcion:
-      "Agenda una llamada gratuita y descubre en 15 minutos cómo podemos simplificar tus procesos más críticos.",
+      "Reserva una llamada gratuita de 15 minutos, cuéntanos cómo es tu día a día y vemos cómo quitarte trabajo para que te centres en tus clientes.",
     boton: "Agendar llamada",
     nota: "Te atenderemos sin compromiso alguno. De emprendedores a emprendedores.",
   },
   en: {
-    titulo: ["Ready to automate ", "your business?"],
+    titulo: ["Ready to improve ", "your business?"],
     descripcion:
-      "Book a free call and find out in 15 minutes how we can simplify your most critical processes.",
+      "Book a free 15-minute call, tell us what your day looks like and we'll see how to take work off your plate so you can focus on your customers.",
     boton: "Book a call",
     nota: "No strings attached. From entrepreneurs to entrepreneurs.",
   },
@@ -33,15 +33,17 @@ export default function CTABanner({ lang = "es" }: { lang?: Lang }) {
   const t = textos[lang]
 
   return (
-    <section id="contacto" className="py-20 md:py-28">
+    <section id="contacto" className="overflow-x-clip pt-20 pb-32 md:pt-28 md:pb-48">
       <div className="max-w-6xl mx-auto px-4">
         {/* Isla oscura: sobre la portada clara, el cierre es la tarjeta de
-            contraste (con su neón de marca), en forma de nube. El relleno deja
-            el texto dentro de los bultos. */}
-        <div className="isla-oscura relative px-9 py-20 text-center sm:px-16 md:px-24 md:py-24">
-          <FondoNube />
+            contraste (con su neón de marca), rodeada de burbujas. El margen
+            lateral les deja sitio. */}
+        <div className="isla-oscura relative px-6 py-16 text-center sm:mx-12 sm:px-12 md:py-20 lg:py-28">
+          <FondoBurbujas />
 
-          <div className="relative">
+          {/* El bloque de texto no captura el cursor, para que las burbujas que
+              quedan debajo respondan al hover; sus enlaces sí. */}
+          <div className="pointer-events-none relative [&_a]:pointer-events-auto">
             <h2 className="text-3xl font-semibold tracking-tight text-white md:text-4xl">
               {t.titulo[0]}
               <span className="bg-linear-to-r from-brand-spring to-brand-teal bg-clip-text text-transparent">

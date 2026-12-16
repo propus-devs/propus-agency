@@ -14,6 +14,21 @@
  */
 export const introEstado = { motor: false, escena: false }
 
+/* La pantalla de carga sale solo en la primera visita: al cerrarse se apunta en
+   localStorage, y SCRIPT_INTRO (antes del primer pintado, en root-shell) marca
+   <html> para que en las siguientes ni se vea. Citado en la política de cookies. */
+const CLAVE_VISTA = "propus-intro-vista"
+export const ATRIBUTO_VISTA = "data-intro-vista"
+export const SCRIPT_INTRO = `try{if(localStorage.getItem("${CLAVE_VISTA}"))document.documentElement.setAttribute("${ATRIBUTO_VISTA}","")}catch(e){}`
+
+export function recordarIntro() {
+  try {
+    localStorage.setItem(CLAVE_VISTA, "1")
+  } catch {
+    // Sin almacenamiento (modo privado estricto): la carga volverá a salir.
+  }
+}
+
 export function marcarMotor() {
   introEstado.motor = true
 }

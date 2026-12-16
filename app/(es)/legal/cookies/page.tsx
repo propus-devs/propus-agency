@@ -25,7 +25,7 @@ export default function CookiesPage() {
         </strong>{" "}
         y no utiliza herramientas de analítica, de perfilado ni de publicidad.
         Únicamente empleamos el almacenamiento local de tu navegador para
-        recordar dos preferencias de visualización y una caché técnica para que
+        recordar tres preferencias de visualización y una caché técnica para que
         el sitio cargue más rápido y pueda mostrarse sin conexión, tal y como se
         detalla más abajo.
       </p>
@@ -52,7 +52,7 @@ export default function CookiesPage() {
         En lugar de cookies, utilizamos el almacenamiento local
         (<span className="text-foreground">localStorage</span>) de tu navegador,
         que guarda la información en tu propio dispositivo y no se envía a
-        nuestros servidores en cada petición. Solo almacenamos dos valores:
+        nuestros servidores en cada petición. Solo almacenamos tres valores:
       </p>
       <ul className="mb-4 list-disc space-y-2 pl-6 text-muted-foreground">
         <li>
@@ -63,6 +63,11 @@ export default function CookiesPage() {
         <li>
           <strong className="text-foreground">Avisos cerrados:</strong> recuerda
           que has cerrado un aviso informativo, para no volver a mostrártelo.
+        </li>
+        <li>
+          <strong className="text-foreground">Animación de entrada:</strong>{" "}
+          recuerda que ya has visto la pantalla de carga de la portada, para no
+          repetirla.
         </li>
       </ul>
       <p className="mb-4 leading-relaxed text-muted-foreground">

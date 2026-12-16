@@ -4,6 +4,7 @@ import { useEffect, useState, useSyncExternalStore } from "react"
 import Image from "next/image"
 import { cn } from "@/lib/utils"
 import { useInView } from "@/lib/use-in-view"
+import { TituloProyecto } from "@/components/sections/movement/TituloProyecto"
 import type { Lang } from "@/lib/i18n/idiomas"
 
 type Mensaje = { from: "user" | "bot"; text: string }
@@ -165,7 +166,6 @@ export function ChatScene({ className, lang = "es" }: { className?: string; lang
   return (
     <div
       ref={ref}
-      aria-hidden
       data-live={inView}
       className={cn(
         "mv-live mv-card vidrio rounded-2xl border p-4 backdrop-blur-sm",
@@ -183,14 +183,14 @@ export function ChatScene({ className, lang = "es" }: { className?: string; lang
           />
         </span>
         <div className="leading-tight">
-          <p className="text-sm font-semibold text-foreground">AutoClinic</p>
+          <TituloProyecto clave="autoclinic" lang={lang}>AutoClinic</TituloProyecto>
           <p className="text-xs text-muted-foreground">
             {visible.pensando || escribiendoUltimo ? estados.escribiendo : estados.enLinea}
           </p>
         </div>
       </div>
 
-      <div className="mt-3 flex h-56 flex-col justify-end gap-2 overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,black_22%)]">
+      <div aria-hidden className="mt-3 flex h-56 flex-col justify-end gap-2 overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,black_22%)]">
         {visible.mensajes.map((mensaje, i) => (
           <Burbuja
             key={i}

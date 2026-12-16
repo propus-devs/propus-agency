@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react"
 import Image from "next/image"
 import { cn } from "@/lib/utils"
+import { TituloProyecto } from "@/components/sections/movement/TituloProyecto"
 import type { Lang } from "@/lib/i18n/idiomas"
 import { Live } from "./Live"
 
@@ -78,7 +79,7 @@ export function DocsScene({ className, lang = "es" }: { className?: string; lang
   const t = TEXTOS[lang]
 
   return (
-    <Live className={className}>
+    <Live className={className} decorativo={false}>
       <div className="mv-card vidrio rounded-2xl border p-4 backdrop-blur-sm">
         <div className="flex items-center gap-2.5">
           {/* El logo trae su propio fondo azul noche: llena el círculo. */}
@@ -92,12 +93,12 @@ export function DocsScene({ className, lang = "es" }: { className?: string; lang
             />
           </span>
           <div className="leading-tight">
-            <p className="text-sm font-semibold text-foreground">FacturIA</p>
+            <TituloProyecto clave="facturia" lang={lang}>FacturIA</TituloProyecto>
             <p className="text-xs text-muted-foreground">{t.subtitulo}</p>
           </div>
         </div>
 
-        <div className="relative mx-auto mt-3 h-36 w-60">
+        <div aria-hidden className="relative mx-auto mt-3 h-36 w-60">
           <FilaCarpetas capa="fondo" nombres={t.carpetas} />
 
           {CARPETAS.map((c) => (

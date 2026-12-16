@@ -351,8 +351,9 @@ export default function PrivacidadPage() {
       <H2 id="cookies">Cookies y almacenamiento local</H2>
       <P>
         Este sitio web no instala cookies. Para recordar tus preferencias de
-        visualización (el tema claro u oscuro y los avisos que cierras) usa el
-        almacenamiento local de tu navegador. Además registra un service worker
+        visualización (el tema claro u oscuro, los avisos que cierras y si ya has
+        visto la animación de entrada) usa el almacenamiento local de tu
+        navegador. Además registra un service worker
         que guarda en la caché de tu navegador copias de las páginas que visitas
         y de sus recursos, para que el sitio cargue más rápido y pueda mostrarse
         sin conexión. Encontrarás el detalle en la{" "}

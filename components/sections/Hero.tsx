@@ -1,5 +1,6 @@
 import Link from "next/link"
 import { ArrowRightIcon, ArrowUpRightIcon } from "lucide-react"
+import { RevelarAlDesplazar } from "@/components/ui/revelar-al-desplazar"
 import { SplineScene } from "@/components/ui/spline-scene"
 import { TiltCtaButton } from "@/components/ui/tilt-cta-button"
 import { ruta, type Lang } from "@/lib/i18n/idiomas"
@@ -60,11 +61,11 @@ const textos: Record<Lang, Textos> = {
 /**
  * Hero con scroll coreografiado. Al entrar solo están el logo 3D, una línea
  * con el H1 y una invitación a deslizar. Al hacer scroll el escenario se queda
- * fijo: el logo se encoge hacia arriba y la frase entra por partes.
+ * fijo: el logo se encoge hacia arriba y la frase entra entera, de una vez.
  *
- * Toda la coreografía está en globals.css (bloque "Hero escena") con
- * animaciones ligadas al scroll (animation-timeline). Sin soporte o con
- * prefers-reduced-motion, las mismas piezas se apilan en estático.
+ * El movimiento está en globals.css (bloque "Hero escena") y lo dispara
+ * RevelarAlDesplazar. Con prefers-reduced-motion las piezas se apilan en
+ * estático.
  */
 export default function Hero({ lang = "es" }: { lang?: Lang }) {
   const t = textos[lang]
@@ -81,6 +82,7 @@ export default function Hero({ lang = "es" }: { lang?: Lang }) {
   return (
     <section className="escena">
       <div className="escena-stage">
+        <RevelarAlDesplazar />
         <div className="escena-logo">
           <SplineScene scene={splineSceneLogo} className="h-full w-full" />
         </div>
@@ -103,22 +105,21 @@ export default function Hero({ lang = "es" }: { lang?: Lang }) {
         </div>
 
         <div className="escena-frase flex flex-col items-center text-center">
-          {/* Cada pieza entra en su turno (escena-paso-1…5, en globals.css).
-              Tamaños y espacios en svh: la frase vive en una pantalla fija y
+          {/* Tamaños y espacios en svh: la frase vive en una pantalla fija y
               tiene que caber entera también en portátiles bajos y móviles. */}
           <h2 className="text-[length:min(7svh,11vw,4.5rem)] font-medium leading-[0.95] tracking-[-0.02em] text-foreground">
-            <span className="escena-paso-1 block">{t.titulo[0]}</span>
-            <span className="escena-paso-2 block">{t.titulo[1]}</span>
+            <span className="block">{t.titulo[0]}</span>
+            <span className="block">{t.titulo[1]}</span>
           </h2>
 
-          <p className="escena-paso-3 mt-[max(0.75rem,2.2svh)] max-w-xl text-[0.95rem] leading-relaxed text-muted-foreground text-balance md:text-lg">
+          <p className="mt-[max(0.75rem,2.2svh)] max-w-xl text-[0.95rem] leading-relaxed text-muted-foreground text-balance md:text-lg">
             {t.subtitulo}
           </p>
 
           {/* En móvil solo el nombre: el detalle no cabe en la pantalla fija. */}
           <ul
             aria-label={t.listaServicios}
-            className="escena-paso-4 mt-[max(1rem,3svh)] w-full max-w-2xl border-t border-border text-left"
+            className="mt-[max(1rem,3svh)] w-full max-w-2xl border-t border-border text-left"
           >
             {servicios.map(({ href, name, detail }) => (
               <li key={href} className="border-b border-border">
@@ -136,7 +137,7 @@ export default function Hero({ lang = "es" }: { lang?: Lang }) {
             ))}
           </ul>
 
-          <div className="escena-paso-5 mt-[max(1rem,3svh)] flex flex-wrap items-center justify-center gap-x-5 gap-y-3">
+          <div className="mt-[max(1rem,3svh)] flex flex-wrap items-center justify-center gap-x-5 gap-y-3">
             <TiltCtaButton
               size="lg"
               className="h-11 gap-2 bg-brand-emerald px-5 font-semibold text-background hover:bg-brand-teal sm:px-6"

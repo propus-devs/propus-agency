@@ -8,6 +8,7 @@ import {
   UserRoundIcon,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { TituloProyecto } from "@/components/sections/movement/TituloProyecto"
 import type { Lang } from "@/lib/i18n/idiomas"
 import { Live } from "./Live"
 
@@ -90,17 +91,17 @@ export function CalendarScene({ className, lang = "es" }: { className?: string; 
   const t = TEXTOS[lang]
 
   return (
-    <Live className={className}>
+    <Live className={className} decorativo={false}>
       <div className="mv-card vidrio rounded-2xl border p-4 backdrop-blur-sm">
         <div className="flex items-center gap-3">
           <Cubo />
           <div className="leading-tight">
-            <p className="text-sm font-semibold text-foreground">RuralProp</p>
+            <TituloProyecto clave="ruralprop" lang={lang}>RuralProp</TituloProyecto>
             <p className="text-xs text-muted-foreground">{t.subtitulo}</p>
           </div>
         </div>
 
-        <div className="relative mt-4">
+        <div aria-hidden className="relative mt-4">
           <div className={cn("grid", PLANTILLA)}>
             <span />
             {t.dias.map((dia, d) => (
@@ -139,7 +140,7 @@ export function CalendarScene({ className, lang = "es" }: { className?: string; 
           </div>
         </div>
 
-        <div className="relative mt-3 h-10">
+        <div aria-hidden className="relative mt-3 h-10">
           {PETICIONES.map((p) => (
             <div
               key={p.i}

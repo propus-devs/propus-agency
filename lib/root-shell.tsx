@@ -8,6 +8,7 @@ import ServiceWorkerRegister from "@/components/pwa/service-worker-register"
 import OrganizationSchema from "@/components/seo/OrganizationSchema"
 import { siteUrl } from "@/lib/site"
 import type { Lang } from "@/lib/i18n/idiomas"
+import { SCRIPT_INTRO } from "@/lib/intro-loader"
 
 /**
  * Armazón común de la web: fuentes, proveedores, fondo y metadatos globales.
@@ -149,6 +150,7 @@ export function RootShell({
       className={cn("h-full antialiased", satoshi.variable, clashDisplay.variable, instrumentSerif.variable)}
     >
       <body className="min-h-full flex flex-col font-sans">
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_INTRO }} />
         <OrganizationSchema lang={lang} />
         <ThemeProvider attribute="class" defaultTheme="dark" disableTransitionOnChange>
           <AuroraBackground />

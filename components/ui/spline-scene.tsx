@@ -38,7 +38,7 @@ interface SplineSceneProps {
    * con normalidad.
    */
   grabRadius?: number
-  /** Igual, para el volteo de los aros al pasar el ratón: más ceñido al logo. */
+  /** Igual, para el giro de los aros con el ratón encima: más ceñido al logo. */
   hoverRadius?: number
 }
 
@@ -46,7 +46,7 @@ interface SplineSceneProps {
  * Animación del logo. La escena trae los dos aros girando sin fin, lo que obliga
  * a redibujar el 3D todo el tiempo. Aquí se anula ese bucle y el movimiento lo
  * lleva este componente: entrada de tres vueltas que va frenando, giro ligado al
- * scroll del hero, volteo al pasar el ratón y arrastre. Cuando no se mueve nada,
+ * scroll del hero, giro mientras el ratón está encima (sin parar en táctil) y arrastre. Cuando no se mueve nada,
  * el motor se para y no dibuja.
  */
 
@@ -85,8 +85,11 @@ function giroDeEntrada(s: number) {
   return GIRO_ENTRADA - GIRO_FRENADA * Math.pow(1 - frenado, CURVA_FRENADA + 1)
 }
 
-/** El volteo es de media vuelta: los aros son simétricos y acaban como estaban. */
-const SEGUNDOS_VOLTEO = 1
+/** Giro con el ratón encima, en radianes por segundo (70°/s). Al salir frena y
+    los aros se quedan en el ángulo al que hayan llegado. */
+const VELOCIDAD_VOLTEO = (70 * Math.PI) / 180
+/** Lo que tarda en coger velocidad y en pararse. */
+const SEGUNDOS_INERCIA_VOLTEO = 0.8
 /** Giro de los aros a lo largo de todo el recorrido del hero. */
 const GIRO_SCROLL = VUELTA
 /** Píxeles de 3D por píxel de pantalla. Más de 2 no se aprecia y cuesta el doble. */
@@ -96,9 +99,6 @@ const EPSILON = 0.0005
 const MARGEN_MS = 200
 /** Tras cargar o cambiar de tamaño el lienzo se vacía y hay que repintarlo. */
 const MARGEN_REDIBUJO_MS = 1000
-
-/** Arranca y se detiene sin tirones, con la frenada más larga que la salida. */
-const suave = (t: number) => t * t * (6 - 8 * t + 3 * t * t)
 
 // Se calcula una sola vez por carga de página, fuera del render para no
 // introducir impureza en el memo de abajo.
@@ -231,6 +231,9 @@ export function SplineScene({
     const { app, aros } = motor
     const escena = envoltorio.closest(".escena")
     const sinMovimiento = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    // En pantallas táctiles no hay hover: el giro va solo, tras la entrada.
+    const sinHover = window.matchMedia("(hover: none)").matches
+    let descubierto = false
 
     const objeto = app.findObjectByName(objectName)
     if (!objeto) {
@@ -257,9 +260,9 @@ export function SplineScene({
       return Math.min(Math.max(-caja.top / recorrido, 0), 1) * GIRO_SCROLL
     }
 
-    // `t` de la entrada va en segundos; el del volteo, de 0 a 1.
+    // `t` de la entrada va en segundos.
     const entrada = { t: 0, activa: false }
-    const volteo = { t: 0, activo: false, acumulado: 0 }
+    const volteo = { angulo: 0, velocidad: 0 }
     const arrastre = { activo: false, x: 0, y: 0, desde: { x: 0, y: 0 } }
     const destino = { x: 0, y: 0 }
     const actual = { x: 0, y: 0 }
@@ -272,11 +275,7 @@ export function SplineScene({
 
     const aplicar = () => {
       if (aros) {
-        const giro =
-          giroDeEntrada(entrada.t) +
-          volteo.acumulado +
-          (volteo.activo ? Math.PI * suave(volteo.t) : 0) +
-          scroll
+        const giro = giroDeEntrada(entrada.t) + volteo.angulo + scroll
         aros.horizontal.rotation.x = aros.baseX - giro
         aros.vertical.rotation.z = aros.baseZ + giro
       }
@@ -304,12 +303,13 @@ export function SplineScene({
         entrada.activa = entrada.t < SEGUNDOS_ENTRADA
         mueve = true
       }
-      if (volteo.activo) {
-        volteo.t = Math.min(volteo.t + dt / SEGUNDOS_VOLTEO, 1)
-        if (volteo.t === 1) {
-          volteo.activo = false
-          volteo.acumulado = (volteo.acumulado + Math.PI) % VUELTA
-        }
+      const girando = (encima || (sinHover && descubierto && !sinMovimiento)) && !entrada.activa
+      if (girando || volteo.velocidad > 0) {
+        const cambio = (VELOCIDAD_VOLTEO / SEGUNDOS_INERCIA_VOLTEO) * dt
+        volteo.velocidad = girando
+          ? Math.min(volteo.velocidad + cambio, VELOCIDAD_VOLTEO)
+          : Math.max(volteo.velocidad - cambio, 0)
+        volteo.angulo = (volteo.angulo + volteo.velocidad * dt) % VUELTA
         mueve = true
       }
 
@@ -378,11 +378,19 @@ export function SplineScene({
       aros && !sinMovimiento
         ? alDescubrir(() => {
             entrada.activa = true
+            descubierto = true
             despertar()
           })
         : undefined
 
-    const alDesplazar = () => despertar()
+    // Al desplazar, el logo se va de debajo del cursor sin que haya pointermove.
+    const alDesplazar = () => {
+      encima = false
+      despertar()
+    }
+    const alSalir = () => {
+      encima = false
+    }
     if (aros && !sinMovimiento) {
       window.addEventListener("scroll", alDesplazar, { passive: true })
     }
@@ -435,15 +443,10 @@ export function SplineScene({
         return
       }
 
-      // Volteo al entrar en el logo con el ratón (no al tocar ni al arrastrar).
+      // Los aros giran mientras el ratón está sobre el logo (no al tocar).
       if (!aros || !visible || e.pointerType !== "mouse") return
-      const dentro = enZona(e, hoverRadius)
-      if (dentro && !encima && !volteo.activo && !entrada.activa) {
-        volteo.t = 0
-        volteo.activo = true
-        despertar()
-      }
-      encima = dentro
+      encima = enZona(e, hoverRadius)
+      if (encima) despertar()
     }
 
     if (!sinMovimiento) {
@@ -451,6 +454,7 @@ export function SplineScene({
       window.addEventListener("pointermove", onMove, { passive: true })
       window.addEventListener("pointerup", soltar)
       window.addEventListener("pointercancel", soltar)
+      document.documentElement.addEventListener("pointerleave", alSalir)
     }
 
     return () => {
@@ -464,6 +468,7 @@ export function SplineScene({
       window.removeEventListener("pointermove", onMove)
       window.removeEventListener("pointerup", soltar)
       window.removeEventListener("pointercancel", soltar)
+      document.documentElement.removeEventListener("pointerleave", alSalir)
       soltar()
     }
   }, [motor, objectName, sensitivity, maxTilt, damping, grabRadius, hoverRadius])

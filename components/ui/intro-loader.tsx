@@ -2,7 +2,13 @@
 
 import Image from "next/image"
 import { useEffect, useRef, useState } from "react"
-import { introEstado, marcarDescubierta, marcarEscena } from "@/lib/intro-loader"
+import {
+  ATRIBUTO_VISTA,
+  introEstado,
+  marcarDescubierta,
+  marcarEscena,
+  recordarIntro,
+} from "@/lib/intro-loader"
 import type { Lang } from "@/lib/i18n/idiomas"
 
 const TEXTOS: Record<
@@ -91,7 +97,7 @@ function bloquearScroll() {
  *  - Cada frame avanza como mucho 100 ms de tiempo: si el hilo principal se
  *    bloquea (el 3D se descomprime justo entonces), el anillo reanuda donde
  *    estaba en lugar de dar un salto.
- *  - Lo que "respira" (ondas, latido, arco que gira) es CSS de transform y
+ *  - Lo que "respira" (latido, arco que gira) es CSS de transform y
  *    opacity, que corre en el compositor y sigue aunque JS esté ocupado.
  *
  * El anillo y el texto de estado se actualizan por refs y variables CSS, sin
@@ -111,6 +117,13 @@ export function IntroLoader({ lang = "es" }: { lang?: Lang }) {
 
   useEffect(() => {
     if (fase !== "cargando") return
+
+    // Ya vista en otra visita (oculta por CSS desde el primer pintado): se quita
+    // sin bloquear el scroll.
+    if (document.documentElement.hasAttribute(ATRIBUTO_VISTA)) {
+      const id = window.setTimeout(() => setFase("fuera"), 0)
+      return () => window.clearTimeout(id)
+    }
 
     const raiz = raizRef.current
     const estadoEl = estadoRef.current
@@ -149,6 +162,7 @@ export function IntroLoader({ lang = "es" }: { lang?: Lang }) {
     const cerrar = () => {
       if (cerrado) return
       cerrado = true
+      recordarIntro()
       cancelAnimationFrame(raf)
       pintar(100)
       escribirEstado(t.listo)
@@ -211,15 +225,18 @@ export function IntroLoader({ lang = "es" }: { lang?: Lang }) {
   if (fase === "fuera") return null
 
   return (
-    <div ref={raizRef} className="intro-loader" data-fase={fase} role="status">
+    <div
+      ref={raizRef}
+      className="intro-loader [[data-intro-vista]_&]:hidden!"
+      data-fase={fase}
+      role="status"
+    >
       <span className="sr-only">{t.cargandoPropus}</span>
 
       <div className="malla-grano" aria-hidden />
 
       <div className="intro-escena" aria-hidden>
         <div className="intro-nucleo">
-          <span className="intro-onda" />
-          <span className="intro-onda intro-onda-2" />
           <span className="intro-disco" />
 
           <svg className="intro-anillo" viewBox="0 0 120 120">
@@ -241,8 +258,8 @@ export function IntroLoader({ lang = "es" }: { lang?: Lang }) {
             className="intro-logo"
             src="/favicons/noBGpropus1024.png"
             alt=""
-            width={96}
-            height={96}
+            width={128}
+            height={128}
             priority
           />
         </div>

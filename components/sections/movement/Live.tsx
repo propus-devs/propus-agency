@@ -7,13 +7,22 @@ import { useInView } from "@/lib/use-in-view"
 /**
  * Envoltorio de las escenas animadas con CSS: marca `data-live` según estén o
  * no en pantalla y globals.css pausa sus animaciones cuando no lo están.
- * Es decorativo, así que se oculta a los lectores de pantalla.
+ * Por defecto es decorativo y se oculta a los lectores de pantalla.
  */
-export function Live({ className, children }: { className?: string; children: ReactNode }) {
+export function Live({
+  className,
+  children,
+  decorativo = true,
+}: {
+  className?: string
+  children: ReactNode
+  /** false si dentro hay enlaces: entonces cada escena oculta solo sus dibujos. */
+  decorativo?: boolean
+}) {
   const [ref, inView] = useInView<HTMLDivElement>()
 
   return (
-    <div ref={ref} aria-hidden data-live={inView} className={cn("mv-live", className)}>
+    <div ref={ref} aria-hidden={decorativo || undefined} data-live={inView} className={cn("mv-live", className)}>
       {children}
     </div>
   )

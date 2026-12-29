@@ -26,34 +26,40 @@ interface Pantalla {
 }
 
 /**
- * Las ocho visibles. El orden no es alfabético ni por importancia: está
- * escrito para que la rejilla de dos columnas caiga en estas filas,
+ * Las diez visibles. El orden está escrito para que la rejilla de dos columnas
+ * caiga en estas filas,
  *
  *   Panel de control | Agenda
- *   Citas            | Pacientes
+ *   Pacientes        | Mapa del pie
  *   Agente WhatsApp  | Chats
- *   Servicios        | Facturación
+ *   Urgencias        | Citas
+ *   Facturación      | Compras
  *
- * así que mover una sola entrada descoloca su fila entera. Ocho son cuatro
- * filas exactas, sin tarjeta huérfana al final. Las de configuración quedan
- * tras un desplegable para no convertir la página en una galería de doce
- * capturas.
+ * así que mover una sola entrada descoloca su fila. El resto queda tras un
+ * desplegable (número par: sin tarjeta huérfana al final).
+ *
+ * Las capturas salen de la clínica de demostración (`seed_demo`): no hay ningún
+ * dato real.
  */
 const DESTACADAS = [
   { id: "panel", url: "autoclinic.space" },
-  { id: "agenda", url: "autoclinic.space/appointments" },
-  { id: "citas", url: "autoclinic.space/appointments/list" },
-  { id: "pacientes", url: "autoclinic.space/patients" },
-  { id: "agente", url: "autoclinic.space/clinic/integraciones" },
+  { id: "agenda", url: "autoclinic.space/citas" },
+  { id: "pacientes", url: "autoclinic.space/pacientes" },
+  { id: "lesiones", url: "autoclinic.space/pacientes/lesiones" },
+  { id: "agente", url: "autoclinic.space/agente" },
   { id: "chats", url: "autoclinic.space/chats" },
-  { id: "servicios", url: "autoclinic.space/services" },
+  { id: "urgencia", url: "autoclinic.space/chats" },
+  { id: "citas", url: "autoclinic.space/citas/listado" },
   { id: "facturacion", url: "autoclinic.space/facturacion" },
+  { id: "compra-revision", url: "autoclinic.space/compras" },
 ] as const
 
 const CONFIGURACION = [
-  { id: "profesionales", url: "autoclinic.space/appointments/professionals" },
-  { id: "clinica", url: "autoclinic.space/clinic/info" },
-  { id: "base-conocimiento", url: "autoclinic.space/knowledge" },
+  { id: "servicios", url: "autoclinic.space/servicios" },
+  { id: "compras", url: "autoclinic.space/compras" },
+  { id: "profesionales", url: "autoclinic.space/profesionales" },
+  { id: "clinica", url: "autoclinic.space/clinica" },
+  { id: "base-conocimiento", url: "autoclinic.space/conocimiento" },
   { id: "mi-cuenta", url: "autoclinic.space/cuenta" },
 ] as const
 
@@ -89,8 +95,8 @@ const textos: Record<Lang, Textos> = {
     invitacion: (nombre) => `Échale un ojo a nuestro modo ${nombre}`,
     nombreTema: { claro: "claro", oscuro: "oscuro" },
     conmutadorAria: (nombre) => `Ver las capturas en modo ${nombre}`,
-    verConfiguracion: (n) => `Ver las ${n} pantallas de configuración`,
-    ocultarConfiguracion: "Ocultar las pantallas de configuración",
+    verConfiguracion: (n) => `Ver ${n} pantallas más`,
+    ocultarConfiguracion: "Ocultar esas pantallas",
     ampliarAria: (titulo) => `Ampliar la captura de ${titulo}`,
     ampliar: "Ampliar",
     visorAria: (titulo) => `Captura ampliada: ${titulo}`,
@@ -103,7 +109,7 @@ const textos: Record<Lang, Textos> = {
       panel: {
         title: "Panel de control",
         description:
-          "Lo que pasa hoy y lo que se ha cobrado este mes: las citas del día con su estado, la actividad de la clínica y el bloque económico, que distingue lo facturado, lo cobrado y el trabajo hecho que aún no se ha facturado.",
+          "Lo que pasa hoy: la agenda del día, lo que requiere tu atención, las citas, los pacientes nuevos y la ocupación de la semana. Más abajo, lo cobrado y lo facturado del mes.",
       },
       agenda: {
         title: "Agenda",
@@ -113,7 +119,7 @@ const textos: Record<Lang, Textos> = {
       citas: {
         title: "Citas",
         description:
-          "El listado completo, filtrable por fecha y estado. Cada cita guarda su recorrido —quién cambió qué y cuándo— y de dónde vino: del panel, del agente o de la reserva pública.",
+          "El listado completo, filtrable por fecha y estado. Cada cita guarda su recorrido —quién cambió qué y cuándo— y de dónde vino: del panel o del agente.",
       },
       pacientes: {
         title: "Pacientes",
@@ -123,7 +129,7 @@ const textos: Record<Lang, Textos> = {
       agente: {
         title: "Agente de WhatsApp",
         description:
-          "La configuración del número y, sobre todo, el chat de pruebas: hablas con el agente desde el propio panel, sin gastar mensajes ni molestar a nadie, para comprobar qué contesta antes de ponerlo delante de pacientes.",
+          "El chat de pruebas: hablas con tu agente desde el propio panel, sin gastar mensajes ni molestar a nadie, y ajustas su nombre, tono y trato antes de ponerlo delante de pacientes.",
       },
       chats: {
         title: "Chats",
@@ -138,7 +144,27 @@ const textos: Record<Lang, Textos> = {
       facturacion: {
         title: "Facturación",
         description:
-          "Del tratamiento a la factura sin teclear dos veces. Los procedimientos quedan pendientes de facturar, se agrupan en un borrador y al emitirlo toma número de la serie y se cierra. Una factura emitida no se corrige: se anula y se emite otra.",
+          "Del tratamiento a la factura sin teclear dos veces. Los procedimientos quedan pendientes de facturar, se agrupan en un borrador y al emitirlo toma número de la serie y se cierra. Una factura emitida no se edita: si hay que corregirla, se rectifica.",
+      },
+      lesiones: {
+        title: "Mapa del pie y evolución",
+        description:
+          "Cada lesión marcada donde está, con sus medidas visita a visita. La evolución se lee de un vistazo: lo que medía el primer día y lo que mide hoy.",
+      },
+      urgencia: {
+        title: "Aviso de urgencia",
+        description:
+          "Si algo parece urgente, el agente se pausa, la conversación sube arriba de la bandeja y el equipo recibe el aviso para atenderla en persona.",
+      },
+      "compra-revision": {
+        title: "Facturas de proveedores",
+        description:
+          "Subes la factura y se lee sola: el documento a un lado y sus datos al otro, para revisarlos y confirmarlos. Si las cuentas no cuadran, avisa.",
+      },
+      compras: {
+        title: "Compras",
+        description:
+          "Facturas, tickets y albaranes de proveedores, con lo que queda por revisar y por pagar.",
       },
       profesionales: {
         title: "Profesionales",
@@ -170,8 +196,8 @@ const textos: Record<Lang, Textos> = {
     invitacion: (nombre) => `Take a look at our ${nombre} mode`,
     nombreTema: { claro: "light", oscuro: "dark" },
     conmutadorAria: (nombre) => `View the screenshots in ${nombre} mode`,
-    verConfiguracion: (n) => `See the ${n} configuration screens`,
-    ocultarConfiguracion: "Hide the configuration screens",
+    verConfiguracion: (n) => `See ${n} more screens`,
+    ocultarConfiguracion: "Hide those screens",
     ampliarAria: (titulo) => `Enlarge the ${titulo} screenshot`,
     ampliar: "Enlarge",
     visorAria: (titulo) => `Enlarged screenshot: ${titulo}`,
@@ -184,7 +210,7 @@ const textos: Record<Lang, Textos> = {
       panel: {
         title: "Control panel",
         description:
-          "What is happening today and what has been collected this month: the day's appointments with their status, the clinic's activity and the financial block, which separates what has been invoiced, what has been collected and work done that hasn't been invoiced yet.",
+          "What is happening today: the day's schedule, what needs your attention, appointments, new patients and the week's occupancy. Further down, what has been collected and invoiced this month.",
       },
       agenda: {
         title: "Calendar",
@@ -194,7 +220,7 @@ const textos: Record<Lang, Textos> = {
       citas: {
         title: "Appointments",
         description:
-          "The full list, filterable by date and status. Each appointment keeps its history —who changed what and when— and where it came from: the panel, the agent or the public booking page.",
+          "The full list, filterable by date and status. Each appointment keeps its history —who changed what and when— and where it came from: the panel or the agent.",
       },
       pacientes: {
         title: "Patients",
@@ -204,7 +230,7 @@ const textos: Record<Lang, Textos> = {
       agente: {
         title: "WhatsApp agent",
         description:
-          "The number's configuration and, above all, the test chat: you talk to the agent from the panel itself, without spending messages or bothering anyone, to check what it replies before putting it in front of patients.",
+          "The test chat: you talk to your agent from the panel itself, without spending messages or bothering anyone, and set its name, tone and form of address before putting it in front of patients.",
       },
       chats: {
         title: "Chats",
@@ -219,7 +245,27 @@ const textos: Record<Lang, Textos> = {
       facturacion: {
         title: "Invoicing",
         description:
-          "From treatment to invoice without typing twice. Procedures are left pending invoicing, grouped into a draft, and when it is issued it takes a number from the series and is closed. An issued invoice isn't corrected: it is voided and another one is issued.",
+          "From treatment to invoice without typing twice. Procedures are left pending invoicing, grouped into a draft, and when it is issued it takes a number from the series and is closed. An issued invoice isn't edited: if it needs correcting, you issue a corrective invoice.",
+      },
+      lesiones: {
+        title: "Foot map and progression",
+        description:
+          "Every lesion marked where it is, with its measurements visit after visit. The progression reads at a glance: what it measured on day one and what it measures today.",
+      },
+      urgencia: {
+        title: "Emergency notice",
+        description:
+          "If something looks urgent, the agent pauses, the conversation moves to the top of the inbox and the team is notified to handle it in person.",
+      },
+      "compra-revision": {
+        title: "Supplier invoices",
+        description:
+          "Upload the invoice and it's read automatically: the document on one side and its data on the other, to review and confirm. If the figures don't add up, it tells you.",
+      },
+      compras: {
+        title: "Purchases",
+        description:
+          "Supplier invoices, receipts and delivery notes, with what is left to review and to pay.",
       },
       profesionales: {
         title: "Professionals",
@@ -266,7 +312,7 @@ export default function WhaGallery({ lang = "es" }: { lang?: Lang }) {
   const { destacadas, configuracion } = pantallasPorIdioma[lang]
   const todas = [...destacadas, ...configuracion]
 
-  const [tema, setTema] = useState<Tema>("oscuro")
+  const [tema, setTema] = useState<Tema>("claro")
   const [verConfiguracion, setVerConfiguracion] = useState(false)
   const [ampliada, setAmpliada] = useState<number | null>(null)
 
@@ -333,7 +379,7 @@ export default function WhaGallery({ lang = "es" }: { lang?: Lang }) {
           ))}
         </div>
 
-        {/* Las de configuración, plegadas por defecto */}
+        {/* El resto, plegadas por defecto */}
         <div className="mt-10">
           <button
             type="button"

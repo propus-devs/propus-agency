@@ -46,7 +46,7 @@ const textos: Record<Lang, Textos> = {
         title: "Agenda citas las 24 horas",
         points: [
           "El paciente elige servicio, profesional y franja horaria.",
-          "Confirmación instantánea por WhatsApp con todos los detalles.",
+          "La clínica valida la cita y el paciente recibe la confirmación por WhatsApp.",
           "Disponible fuera de horario, fines de semana y festivos.",
         ],
       },
@@ -72,7 +72,7 @@ const textos: Record<Lang, Textos> = {
         points: [
           "Aviso 24 horas antes para que el paciente no olvide su cita.",
           "El paciente confirma o cancela desde el propio recordatorio.",
-          "Reduce drásticamente las ausencias y los huecos vacíos.",
+          "Ayuda a reducir las ausencias por olvido.",
         ],
       },
       {
@@ -104,7 +104,7 @@ const textos: Record<Lang, Textos> = {
         title: "Books appointments 24 hours a day",
         points: [
           "The patient chooses the service, the professional and the time slot.",
-          "Instant confirmation on WhatsApp with all the details.",
+          "The clinic approves the appointment and the patient gets the confirmation on WhatsApp.",
           "Available outside opening hours, on weekends and on public holidays.",
         ],
       },
@@ -130,7 +130,7 @@ const textos: Record<Lang, Textos> = {
         points: [
           "A notice 24 hours before so the patient doesn't forget their appointment.",
           "The patient confirms or cancels straight from the reminder.",
-          "Drastically reduces no-shows and empty slots.",
+          "Helps cut down no-shows caused by forgetting.",
         ],
       },
       {

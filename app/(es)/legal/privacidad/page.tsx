@@ -458,8 +458,27 @@ export default function PrivacidadPage() {
         sus filtros automáticos marquen. En este servicio no hay retención cero.
       </P>
 
+      <H3>Lectura de facturas de proveedores</H3>
+      <P>
+        Cuando la clínica sube a AutoClinic una factura, un ticket o un albarán
+        de un proveedor, un sistema de inteligencia artificial de Anthropic (los
+        modelos Claude) lee el documento y propone sus datos. Una persona de la
+        clínica los revisa y los confirma. Aunque son documentos de compras,
+        alguno puede mencionar a un paciente (por ejemplo, el albarán de una
+        ortopedia).
+      </P>
+      <P>
+        Anthropic no usa estos datos para entrenar sus modelos y, con carácter
+        general, los borra en un plazo de 30 días. Puede conservarlos más tiempo
+        si detecta un uso que incumple sus condiciones o si la ley le obliga.
+      </P>
+
       <H3>Dónde se tratan los datos</H3>
-      <P>Los datos de estos servicios se tratan en la Unión Europea:</P>
+      <P>
+        El servidor, los archivos, el agente de IA y las copias de seguridad
+        están en la Unión Europea. Estos son los proveedores y dónde interviene
+        cada uno:
+      </P>
       <UL>
         <li>
           <B>Servidor:</B> los servicios funcionan en un servidor de Contabo
@@ -483,6 +502,14 @@ export default function PrivacidadPage() {
         <li>
           <B>Mensajería:</B> WhatsApp Ireland Limited presta la plataforma por
           la que viajan los mensajes.
+        </li>
+        <li>
+          <B>Lectura de facturas de proveedores:</B> Anthropic, PBC, fuera de la
+          Unión Europea (EE. UU.).
+        </li>
+        <li>
+          <B>Copias de seguridad:</B> Backblaze, Inc., en la Unión Europea. Las
+          copias se cifran antes de salir del servidor.
         </li>
       </UL>
       <P>
@@ -639,6 +666,14 @@ export default function PrivacidadPage() {
           <B>Microsoft Ireland Operations Limited:</B> inteligencia artificial
           del agente y transcripción de sus audios (Azure OpenAI), en una zona
           de datos de la Unión Europea. La transcripción se realiza en Suecia.
+        </li>
+        <li>
+          <B>Anthropic, PBC</B> (EE. UU.): lectura de las facturas, tickets y
+          albaranes de proveedores que las clínicas suben a AutoClinic.
+        </li>
+        <li>
+          <B>Backblaze, Inc.</B> (EE. UU.): almacenamiento de las copias de
+          seguridad de AutoClinic, cifradas, en la Unión Europea.
         </li>
         <li>
           <B>WhatsApp Ireland Limited</B> (Irlanda): plataforma de mensajería

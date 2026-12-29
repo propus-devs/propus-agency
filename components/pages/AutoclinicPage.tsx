@@ -9,6 +9,9 @@ import WhaUseCases from "@/components/sections/autoclinic/WhaUseCases"
 import WhaBandeja from "@/components/sections/autoclinic/WhaBandeja"
 import WhaPricing from "@/components/sections/autoclinic/WhaPricing"
 import WhaCTA from "@/components/sections/autoclinic/WhaCTA"
+import WhaMobile from "@/components/sections/autoclinic/WhaMobile"
+import WhaMore from "@/components/sections/autoclinic/WhaMore"
+import WhaSecurity from "@/components/sections/autoclinic/WhaSecurity"
 import ServiceSchema from "@/components/seo/ServiceSchema"
 import type { Lang } from "@/lib/i18n/idiomas"
 
@@ -45,9 +48,12 @@ export default function AutoclinicPage({ lang }: { lang: Lang }) {
         <WhaProblem lang={lang} />
         <WhaFeatures lang={lang} />
         <WhaGallery lang={lang} />
+        <WhaMobile lang={lang} />
         <WhaUseCases lang={lang} />
-        {/* La bandeja y el nicho van antes del precio: justifican la cuota. */}
+        {/* La bandeja, el nicho y lo demás van antes del precio: justifican la cuota. */}
         <WhaBandeja lang={lang} />
+        <WhaMore lang={lang} />
+        <WhaSecurity lang={lang} />
         <WhaPricing lang={lang} />
         {/* WhaRoiCalculator (la calculadora de rentabilidad) sigue fuera de la
             página: ya lee los precios definitivos de lib/autoclinic-pricing.ts,

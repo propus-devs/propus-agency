@@ -107,7 +107,6 @@ const textos: Record<Lang, Textos> = {
           { texto: "Fichas de paciente y anamnesis por enlace" },
           { texto: "Bandeja de chats dentro del programa" },
           { texto: "Recordatorio automático 24 h antes de cada cita" },
-          { texto: "Reserva pública en tu web con los mismos huecos" },
           { texto: "Exportación de pacientes y datos", pronto: true },
           { texto: "Verificación en dos pasos" },
         ],
@@ -121,7 +120,7 @@ const textos: Record<Lang, Textos> = {
           { texto: "Esquema del pie con el historial de evolución de cada lesión" },
           { texto: "Agente a tu medida: nombre, tono, trato y presentación" },
           { texto: "Facturación, cobros y panel de ingresos reales" },
-          { texto: "Lectura de facturas por foto (OCR)", pronto: true },
+          { texto: "Lectura de facturas por foto (OCR)" },
           {
             texto: "Recall de pacientes que llevan mucho tiempo sin contacto",
             pronto: true,
@@ -165,7 +164,7 @@ const textos: Record<Lang, Textos> = {
       },
       {
         titulo: "Sede adicional",
-        detalle: "Otra consulta con su propia agenda dentro del mismo programa.",
+        detalle: "Si tienes más de una consulta, lo vemos en una llamada.",
         precio: "A presupuesto",
       },
     ],
@@ -206,7 +205,6 @@ const textos: Record<Lang, Textos> = {
           { texto: "Patient records and an intake form sent by link" },
           { texto: "A chat inbox inside the software" },
           { texto: "Automatic reminder 24 h before every appointment" },
-          { texto: "Public booking on your website, using the same slots" },
           { texto: "Export of patients and data", pronto: true },
           { texto: "Two-step verification" },
         ],
@@ -220,7 +218,7 @@ const textos: Record<Lang, Textos> = {
           { texto: "Foot chart with the evolution history of every lesion" },
           { texto: "An agent tailored to you: name, tone, form of address and greeting" },
           { texto: "Invoicing, payments and a real-income dashboard" },
-          { texto: "Reading invoices from a photo (OCR)", pronto: true },
+          { texto: "Reading invoices from a photo (OCR)" },
           {
             texto: "Recall of patients who haven't been in touch for a long time",
             pronto: true,
@@ -264,7 +262,7 @@ const textos: Record<Lang, Textos> = {
       },
       {
         titulo: "Additional site",
-        detalle: "Another practice with its own schedule inside the same software.",
+        detalle: "If you run more than one practice, we'll go through it on a call.",
         precio: "On request",
       },
     ],

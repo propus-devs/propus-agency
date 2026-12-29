@@ -54,8 +54,8 @@ const textos: Record<Lang, Textos> = {
         label: "Cada cita registra quién la cambió y cuándo",
       },
       {
-        value: "3 orígenes",
-        label: "Sabes si cada cita la trajo el agente, el panel o la web",
+        value: "2 orígenes",
+        label: "Sabes si cada cita la trajo el agente o el panel",
       },
     ],
     etiqueta: "Para quién es",
@@ -103,8 +103,8 @@ const textos: Record<Lang, Textos> = {
         label: "Every appointment records who changed it and when",
       },
       {
-        value: "3 sources",
-        label: "You know whether each appointment came from the agent, the panel or the website",
+        value: "2 sources",
+        label: "You know whether each appointment came from the agent or the panel",
       },
     ],
     etiqueta: "Who it's for",
